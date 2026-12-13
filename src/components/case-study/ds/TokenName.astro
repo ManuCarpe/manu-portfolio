@@ -1,0 +1,277 @@
+---
+// How a Slate token name reads (from the file's "Know more" page): system → type → context → role,
+// most general to most specific. Hover a letter (or a part) to light that part up in every example.
+//   <TokenName slot="after" />
+import './slate.css';
+import { css, ref } from './slate';
+
+const parts = [
+  { key: 'A', text: 'sd', label: 'System', note: 'Every token starts with the system prefix — sd.' },
+  { key: 'B', text: 'sys', label: 'Type', note: 'The token type. sys marks a system token.' },
+  { key: 'C', text: 'color-bg', label: 'Context', note: 'Where the colour is applied.' },
+  { key: 'D', text: 'primary', label: 'Role', note: 'What it does there.' },
+];
+// more names, split the same way: [system, type, context, role, token for the swatch]
+const examples: [string, string, string, string, string][] = [
+  ['sd', 'sys', 'color-text', 'on-surface-always-black', 'text-on-surface-always-black'],
+  ['sd', 'sys', 'color-surface', 'brand-primary-hover', 'surface-brand-primary-hover'],
+  ['sd', 'sys', 'color-border', 'critical', 'border-critical'],
+  ['sd', 'sys', 'color-badge', 'bg-fill-green', 'badge-bg-fill-green'],
+];
+---
+
+<div class="tn" data-tn>
+  <div class="tn__hero">
+    <p class="tn__name" aria-label="sd-sys-color-bg-primary">
+      {parts.map((p, i) => (
+        <>
+          {i > 0 && <span class="dash">-</span>}
+          <span class="seg" data-part={p.key}>
+            {p.text}
+            <i class="seg__line" />
+            <b class="seg__key">{p.key}</b>
+          </span>
+        </>
+      ))}
+    </p>
+    <span class="tn__sw" style={`background:${css('bg-primary')}`} title="bg-primary · Neutral-50"></span>
+  </div>
+
+  <ol class="tn__keys">
+    {parts.map((p) => (
+      <li class="key" data-part={p.key}>
+        <b>{p.key}</b>
+        <span><strong>{p.label}</strong>{p.note}</span>
+      </li>
+    ))}
+  </ol>
+
+  <ul class="tn__ex">
+    {examples.map((e) => (
+      <li class="ex">
+        <i class="ex__sw" style={`background:${css(e[4])}`} />
+        <code>
+          <span data-part="A">{e[0]}</span>-<span data-part="B">{e[1]}</span>-<span data-part="C">{e[2]}</span>-<span data-part="D">{e[3]}</span>
+        </code>
+        <small>{ref(e[4])}</small>
+      </li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tn]').forEach((root) => {
+    const all = [...root.querySelectorAll<HTMLElement>('[data-part]')];
+    const light = (k: string | null) => {
+      root.classList.toggle('is-picking', !!k);
+      all.forEach((el) => el.classList.toggle('on', el.dataset.part === k));
+    };
+    root.querySelectorAll<HTMLElement>('.seg, .key').forEach((el) => {
+      el.addEventListener('pointerenter', () => light(el.dataset.part!));
+      el.addEventListener('pointerleave', () => light(null));
+    });
+    // a slow walk through the parts until someone hovers
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const keys = ['A', 'B', 'C', 'D'];
+    let i = 0;
+    let hovering = false;
+    root.addEventListener('pointerenter', () => (hovering = true));
+    root.addEventListener('pointerleave', () => (hovering = false));
+    const io = new IntersectionObserver(([e]) => (root.dataset.visible = e.isIntersecting ? '1' : ''));
+    io.observe(root);
+    setInterval(() => {
+      if (hovering || !root.dataset.visible || document.hidden) return;
+      light(keys[i++ % 4]);
+    }, 1600);
+  });
+</script>
+
+<style>
+  .tn {
+    --k: calc(100cqw / 1000);
+    --hi: #046ede;
+    container-type: inline-size;
+    padding: calc(56 * var(--k)) calc(48 * var(--k)) calc(44 * var(--k));
+    border-radius: max(12px, calc(24 * var(--k)));
+    background: #f6f8fa;
+    font-family: var(--slate);
+    letter-spacing: -0.01em;
+    color: #2a2a2a;
+  }
+
+  .tn__hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: calc(20 * var(--k));
+    padding-bottom: calc(64 * var(--k));
+    border-bottom: 1px solid #dde1e5;
+  }
+  .tn__name {
+    font-family: var(--mono);
+    font-size: max(20px, calc(64 * var(--k)));
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .dash {
+    color: #adb1b5;
+  }
+  .seg {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.04em;
+    border-radius: 0.12em;
+    cursor: default;
+    transition: color 0.35s ease, background 0.35s ease;
+  }
+  .seg__line {
+    position: absolute;
+    left: 0.04em;
+    right: 0.04em;
+    top: calc(100% + 0.18em);
+    height: 0.12em;
+    border: 1.5px solid currentColor;
+    border-top: 0;
+    opacity: 0.35;
+  }
+  .seg__key {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 0.42em);
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    width: max(18px, calc(30 * var(--k)));
+    height: max(18px, calc(30 * var(--k)));
+    border-radius: 50%;
+    background: #2a2a2a;
+    color: #fff;
+    font-family: var(--slate);
+    font-size: max(10px, calc(14 * var(--k)));
+    font-weight: 600;
+    letter-spacing: 0;
+    transition: background 0.35s ease;
+  }
+  .tn__sw {
+    flex: none;
+    width: max(28px, calc(56 * var(--k)));
+    height: max(28px, calc(56 * var(--k)));
+    border-radius: calc(14 * var(--k));
+    box-shadow: inset 0 0 0 1px #dde1e5, 0 calc(8 * var(--k)) calc(20 * var(--k)) rgba(42, 42, 42, 0.08);
+  }
+
+  .tn__keys {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(16 * var(--k));
+    padding: calc(30 * var(--k)) 0;
+  }
+  .key {
+    display: flex;
+    gap: calc(10 * var(--k));
+    padding: calc(14 * var(--k));
+    border-radius: calc(14 * var(--k));
+    font-size: max(11px, calc(14 * var(--k)));
+    line-height: 1.45;
+    color: #696e75;
+    cursor: default;
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+  }
+  .key b {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: max(18px, calc(26 * var(--k)));
+    height: max(18px, calc(26 * var(--k)));
+    border-radius: 50%;
+    background: #2a2a2a;
+    color: #fff;
+    font-size: max(10px, calc(12 * var(--k)));
+    transition: background 0.35s ease;
+  }
+  .key strong {
+    display: block;
+    font-weight: 600;
+    color: #2a2a2a;
+    margin-bottom: 2px;
+  }
+
+  .tn__ex {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--k));
+  }
+  .ex {
+    display: flex;
+    align-items: center;
+    gap: calc(14 * var(--k));
+    padding: calc(12 * var(--k)) calc(16 * var(--k));
+    border-radius: calc(12 * var(--k));
+    background: #fff;
+    box-shadow: 0 0 0 1px #eef0f4;
+  }
+  .ex__sw {
+    flex: none;
+    width: max(16px, calc(22 * var(--k)));
+    height: max(16px, calc(22 * var(--k)));
+    border-radius: calc(6 * var(--k));
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+  }
+  .ex code {
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: max(11px, calc(17 * var(--k)));
+    letter-spacing: -0.02em;
+    color: #adb1b5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ex code span {
+    color: #2a2a2a;
+    border-radius: 3px;
+    transition: color 0.35s ease, background 0.35s ease;
+  }
+  .ex small {
+    margin-left: auto;
+    flex: none;
+    font-family: var(--mono);
+    font-size: max(10px, calc(13 * var(--k)));
+    color: #979b9f;
+  }
+
+  /* picking a part dims the rest */
+  .is-picking .seg,
+  .is-picking .ex code span {
+    color: #c2c6ca;
+  }
+  .is-picking .key {
+    opacity: 0.55;
+  }
+  .seg.on,
+  .ex code span.on {
+    color: var(--hi) !important;
+    background: #e3f4ff;
+  }
+  .seg.on .seg__key,
+  .key.on b {
+    background: var(--hi);
+  }
+  .key.on {
+    opacity: 1 !important;
+    background: #fff;
+    box-shadow: 0 0 0 1.5px var(--hi);
+  }
+
+  @media (max-width: 767px) {
+    .tn { padding: 26px 16px 18px; }
+    .tn__hero { padding-bottom: 50px; overflow-x: auto; }
+    .tn__name { font-size: 22px; }
+    .tn__sw { display: none; }
+    .tn__keys { grid-template-columns: 1fr 1fr; gap: 8px; padding: 18px 0; }
+    .key { padding: 10px; }
+    .ex small { display: none; }
+  }
+</style>

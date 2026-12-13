@@ -1,0 +1,261 @@
+---
+// Every Slate system token, grouped the way the file groups them, as small swatches.
+// The Light / Dark switch flips all 130 to their dark values. Hover a swatch for its name.
+//   <TokenCategories slot="after" />
+import './slate.css';
+import { groups, css, ref, tokens } from './slate';
+
+const notes: Record<string, string> = {
+  Background: 'Backgrounds and large, low-emphasis areas of the screen.',
+  Surface: 'Anything that sits on a background — brand, neutral and status, each with hover, active, selected and disabled.',
+  Text: 'Every text colour, including text that sits on a coloured surface.',
+  Icon: 'Mirrors the text roles, so an icon always matches its label.',
+  Border: 'Dividers, inputs and the focus, hover, selected and status edges.',
+  Extended: 'Form inputs, separators and the extended status surfaces.',
+  Badge: 'Five badge colours, each a fill and text pair.',
+};
+const total = Object.keys(tokens).length;
+---
+
+<div class="cats" data-cats data-mode="light">
+  <div class="cats__top">
+    <p class="cats__total"><b>{total}</b> system tokens in {groups.length} roles</p>
+    <div class="mode" role="group" aria-label="Colour mode">
+      <button aria-pressed="true" data-m="light">Light</button>
+      <button aria-pressed="false" data-m="dark">Dark</button>
+    </div>
+  </div>
+
+  <ol class="cats__grid">
+    {groups.map((g, i) => (
+      <li class="cat">
+        <div class="cat__head">
+          <span class="cat__num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="cat__name">{g.name}</span>
+          <span class="cat__count">{g.tokens.length}</span>
+        </div>
+        <p class="cat__note">{notes[g.name]}</p>
+        <ul class="cat__sw">
+          {g.tokens.map((t) => (
+            <li
+              class="sw"
+              style={`--l:${css(t, 'light')};--d:${css(t, 'dark')}`}
+              data-name={t}
+              data-l={ref(t, 'light')}
+              data-d={ref(t, 'dark')}
+              title={`${t} — light ${ref(t, 'light')}, dark ${ref(t, 'dark')}`}
+            />
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ol>
+
+  <p class="cats__peek" data-peek aria-live="polite"><span>Hover a swatch</span></p>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cats]').forEach((root) => {
+    const peek = root.querySelector<HTMLElement>('[data-peek]')!;
+    root.querySelectorAll<HTMLButtonElement>('.mode button').forEach((b) =>
+      b.addEventListener('click', () => {
+        root.dataset.mode = b.dataset.m;
+        root.querySelectorAll('.mode button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      })
+    );
+    root.querySelectorAll<HTMLElement>('.sw').forEach((sw) =>
+      sw.addEventListener('pointerenter', () => {
+        const v = root.dataset.mode === 'dark' ? sw.dataset.d : sw.dataset.l;
+        peek.innerHTML = `<i style="background:var(--${root.dataset.mode === 'dark' ? 'd' : 'l'})"></i><code>sd-sys-color-${sw.dataset.name}</code><span>${v}</span>`;
+        peek.style.cssText = sw.getAttribute('style') || '';
+      })
+    );
+  });
+</script>
+
+<style>
+  .cats {
+    --k: calc(100cqw / 1000);
+    container-type: inline-size;
+    padding: calc(36 * var(--k));
+    border-radius: max(12px, calc(24 * var(--k)));
+    background: #fff;
+    box-shadow: inset 0 0 0 1px #eef0f4;
+    font-family: var(--slate);
+    letter-spacing: -0.01em;
+    color: #2a2a2a;
+    transition: background 0.5s ease, color 0.5s ease, box-shadow 0.5s ease;
+  }
+  .cats[data-mode='dark'] {
+    background: #191919;
+    color: #f6f8fa;
+    box-shadow: inset 0 0 0 1px #313336;
+  }
+
+  .cats__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: calc(26 * var(--k));
+  }
+  .cats__total {
+    font-size: max(13px, calc(18 * var(--k)));
+    color: inherit;
+    opacity: 0.7;
+  }
+  .cats__total b {
+    font-size: max(22px, calc(40 * var(--k)));
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    margin-right: 4px;
+    opacity: 1;
+  }
+  .mode {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: #eef0f4;
+    transition: background 0.5s ease;
+  }
+  .cats[data-mode='dark'] .mode {
+    background: #313336;
+  }
+  .mode button {
+    padding: calc(8 * var(--k)) calc(18 * var(--k));
+    min-height: 30px;
+    border-radius: 999px;
+    font-family: var(--slate);
+    font-size: max(12px, calc(14 * var(--k)));
+    font-weight: 500;
+    color: #696e75;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .mode button[aria-pressed='true'] {
+    background: #2a2a2a;
+    color: #fff;
+  }
+  .cats[data-mode='dark'] .mode button { color: #adb1b5; }
+  .cats[data-mode='dark'] .mode button[aria-pressed='true'] {
+    background: #eef0f4;
+    color: #2a2a2a;
+  }
+
+  .cats__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(12 * var(--k));
+  }
+  .cat {
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--k));
+    padding: calc(18 * var(--k));
+    border-radius: calc(16 * var(--k));
+    background: #f6f8fa;
+    transition: background 0.5s ease;
+  }
+  .cats[data-mode='dark'] .cat {
+    background: #202020;
+  }
+  /* Surface is the biggest group: give it two columns */
+  .cat:nth-child(2) {
+    grid-column: span 2;
+  }
+  .cat__head {
+    display: flex;
+    align-items: baseline;
+    gap: calc(8 * var(--k));
+  }
+  .cat__num {
+    font-family: var(--mono);
+    font-size: max(10px, calc(12 * var(--k)));
+    opacity: 0.5;
+  }
+  .cat__name {
+    font-size: max(14px, calc(20 * var(--k)));
+    font-weight: 600;
+  }
+  .cat__count {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: max(11px, calc(14 * var(--k)));
+    opacity: 0.6;
+  }
+  .cat__note {
+    font-family: var(--slate);
+    font-size: max(11px, calc(13 * var(--k)));
+    line-height: 1.45;
+    color: inherit;
+    opacity: 0.65;
+    min-height: 3em;
+  }
+  .cat__sw {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(5 * var(--k));
+    margin-top: auto;
+  }
+  .sw {
+    width: max(14px, calc(26 * var(--k)));
+    height: max(14px, calc(26 * var(--k)));
+    border-radius: calc(7 * var(--k));
+    background: var(--l);
+    box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.28);
+    cursor: default;
+    transition: background 0.5s ease, transform 0.2s ease;
+  }
+  .cats[data-mode='dark'] .sw {
+    background: var(--d);
+  }
+  .sw:hover {
+    transform: scale(1.35);
+    position: relative;
+    z-index: 1;
+  }
+  /* stagger the flip a little */
+  .sw:nth-child(3n + 1) { transition-delay: 0s, 0s; }
+  .sw:nth-child(3n + 2) { transition-delay: 0.05s, 0s; }
+  .sw:nth-child(3n) { transition-delay: 0.1s, 0s; }
+
+  .cats__peek {
+    display: flex;
+    align-items: center;
+    gap: calc(10 * var(--k));
+    min-height: max(34px, calc(44 * var(--k)));
+    margin-top: calc(16 * var(--k));
+    padding: 0 calc(14 * var(--k));
+    border-radius: calc(12 * var(--k));
+    background: #f6f8fa;
+    font-family: var(--slate);
+    font-size: max(11px, calc(14 * var(--k)));
+    color: inherit;
+    transition: background 0.5s ease;
+  }
+  .cats[data-mode='dark'] .cats__peek { background: #202020; }
+  .cats__peek > span { opacity: 0.55; }
+  .cats__peek :global(i) {
+    width: max(14px, calc(20 * var(--k)));
+    height: max(14px, calc(20 * var(--k)));
+    border-radius: calc(5 * var(--k));
+    box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.3);
+  }
+  .cats__peek :global(code) {
+    font-family: var(--mono);
+    font-size: 0.95em;
+  }
+  .cats__peek :global(span:last-child) {
+    margin-left: auto;
+    opacity: 0.6;
+    font-family: var(--mono);
+    font-size: 0.9em;
+  }
+
+  @media (max-width: 767px) {
+    .cats { padding: 16px; }
+    .cats__grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cat { padding: 12px; }
+    .cat:nth-child(2) { grid-column: span 2; }
+    .cat__note { display: none; }
+  }
+</style>

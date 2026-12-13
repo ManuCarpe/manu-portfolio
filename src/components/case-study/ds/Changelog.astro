@@ -1,0 +1,181 @@
+---
+// Slate's release history (from the file's Changelog page) on a timeline that draws itself in
+// when it scrolls into view.
+//   <Changelog slot="after" />
+import './slate.css';
+import { changelog } from './slate';
+
+interface Props {
+  items?: { date: string; version: string; note: string }[];
+  title?: string;
+}
+const { items = changelog, title = '2024 releases' } = Astro.props;
+// put each token name in the notes into code style
+const fmt = (s: string) => s.replace(/\b([a-z]+(?:-[a-z0-9]+){2,})\b/g, '<code>$1</code>');
+---
+
+<div class="cl" data-cl>
+  <div class="cl__head">
+    <span class="cl__title">{title}</span>
+    <span class="cl__span">{items[0].date} — {items[items.length - 1].date}</span>
+  </div>
+  <ol class="cl__line" style={`--n:${items.length}`}>
+    {items.map((it, i) => (
+      <li class="ev" style={`--i:${i}`}>
+        <span class="ev__dot" aria-hidden="true"></span>
+        <span class="ev__date">{it.date}</span>
+        {it.version && <span class:list={['ev__ver', { alpha: it.version === 'Alpha' }]}>{it.version}</span>}
+        <p class="ev__note" set:html={fmt(it.note)} />
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-cl]').forEach((el) => {
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        el.classList.add('is-drawn');
+        io.disconnect();
+      },
+      { threshold: 0.35 }
+    );
+    io.observe(el);
+  });
+</script>
+
+<style>
+  .cl {
+    --k: calc(100cqw / 1000);
+    container-type: inline-size;
+    padding: calc(36 * var(--k)) calc(36 * var(--k)) calc(40 * var(--k));
+    border-radius: max(12px, calc(24 * var(--k)));
+    background: #f6f8fa;
+    color: #2a2a2a;
+    font-family: var(--slate);
+    letter-spacing: -0.01em;
+  }
+  .cl__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: calc(48 * var(--k));
+  }
+  .cl__title {
+    font-size: max(18px, calc(32 * var(--k)));
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+  .cl__span {
+    font-family: var(--mono);
+    font-size: max(10px, calc(13 * var(--k)));
+    color: #696e75;
+  }
+
+  .cl__line {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    gap: calc(18 * var(--k));
+  }
+  /* the rail */
+  .cl__line::before,
+  .cl__line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(7 * var(--k));
+    height: 1.5px;
+    background: #dde1e5;
+  }
+  .cl__line::after {
+    background: linear-gradient(90deg, #2a2a2a, #046ede);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .is-drawn .cl__line::after {
+    scale: 1 1;
+  }
+
+  .ev {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--k));
+    padding-top: calc(34 * var(--k));
+    opacity: 0.25;
+    translate: 0 10px;
+    transition: opacity 0.6s ease, translate 0.6s ease;
+    transition-delay: calc(var(--i) * 0.28s + 0.2s);
+  }
+  .is-drawn .ev {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .ev__dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: calc(16 * var(--k));
+    height: calc(16 * var(--k));
+    min-width: 11px;
+    min-height: 11px;
+    border-radius: 50%;
+    background: #f6f8fa;
+    box-shadow: inset 0 0 0 2px #2a2a2a;
+  }
+  .ev:last-child .ev__dot {
+    background: #046ede;
+    box-shadow: 0 0 0 calc(5 * var(--k)) rgba(4, 110, 222, 0.18);
+  }
+  .ev__date {
+    font-size: max(12px, calc(15 * var(--k)));
+    font-weight: 600;
+  }
+  .ev__ver {
+    align-self: flex-start;
+    padding: calc(3 * var(--k)) calc(8 * var(--k));
+    border-radius: 999px;
+    background: #2a2a2a;
+    color: #f6f8fa;
+    font-family: var(--mono);
+    font-size: max(10px, calc(12 * var(--k)));
+  }
+  .ev__ver.alpha {
+    background: transparent;
+    color: #2a2a2a;
+    box-shadow: inset 0 0 0 1px #a5a8ab;
+  }
+  .ev__note {
+    font-family: var(--slate);
+    font-size: max(11px, calc(13.5 * var(--k)));
+    line-height: 1.5;
+    color: #696e75;
+  }
+  .ev__note :global(code) {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    color: #2a2a2a;
+    word-break: break-word;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ev { opacity: 1; translate: none; transition: none; }
+    .cl__line::after { scale: 1 1; transition: none; }
+  }
+  @media (max-width: 767px) {
+    .cl { padding: 20px 18px 22px; }
+    .cl__head { flex-direction: column; margin-bottom: 22px; }
+    .cl__line { grid-template-columns: 1fr; gap: 18px; padding-left: 26px; }
+    .cl__line::before, .cl__line::after { left: 6px; right: auto; top: 0; bottom: 0; width: 1.5px; height: auto; }
+    .cl__line::after { transform-origin: top; scale: 1 0; }
+    .is-drawn .cl__line::after { scale: 1 1; }
+    .ev { padding-top: 0; }
+    .ev__dot { left: -26px; top: 2px; }
+  }
+</style>

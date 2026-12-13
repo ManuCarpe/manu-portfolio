@@ -1,0 +1,267 @@
+---
+// A perspective "floor" of one Slate component, receding into the dark like the page hero.
+// One tile at a time lights up (focus ring, selected, on) and the floor drifts slowly.
+// <Media> uses it as the placeholder until a real video or image is added.
+//   <FloorArt kind="buttons" />    buttons · lit = focus ring
+//   <FloorArt kind="chips" />      choice chips and tags · lit = selected
+//   <FloorArt kind="inputs" />     input fields · lit = focused
+//   <FloorArt kind="toggles" />    switches, check-boxes and radios · lit = on
+import './slate.css';
+
+interface Props {
+  kind: 'buttons' | 'chips' | 'inputs' | 'toggles';
+}
+const { kind } = Astro.props;
+
+// tile shape (width × height in % of the floor's own units) and how many per row
+const shape = {
+  buttons: { cols: 9, rows: 7, w: 15, h: 6.2 },
+  chips: { cols: 9, rows: 8, w: 15, h: 5.2 },
+  inputs: { cols: 6, rows: 8, w: 24, h: 6.2 },
+  toggles: { cols: 12, rows: 9, w: 9.5, h: 9.5 },
+}[kind];
+const count = shape.cols * shape.rows;
+
+const labels = {
+  buttons: ['Book now', 'Details', 'Search', 'Cancel', 'Confirm', 'Continue', 'Save', 'Apply', 'Pay now', 'Back', 'Retry', 'Next'],
+  chips: ['Free cancellation', 'Pool', 'Breakfast', 'Wi-Fi', 'Beachfront', 'Pet friendly', 'Spa', 'Parking', 'Gym', 'Sea view', '4★ & up', 'Family'],
+  inputs: ['Destination', 'Check-in', 'Guests', 'Email', 'Full name', 'Promo code', 'Phone', 'City'],
+  toggles: [],
+}[kind];
+// a fixed, varied pattern so every build looks the same
+const v = (i: number, n: number) => (i * 7 + Math.floor(i / shape.cols) * 3) % n;
+const tiles = Array.from({ length: count }, (_, i) => ({
+  label: labels.length ? labels[v(i, labels.length)] : '',
+  variant: v(i, 4),
+}));
+const lit = 3 * shape.cols + Math.floor(shape.cols / 2);
+---
+
+<div class:list={['floor', `floor--${kind}`]} aria-hidden="true">
+  <div class="floor__glow"></div>
+  <div class="floor__plane">
+    <div class="floor__grid" style={`--cols:${shape.cols};--tw:${shape.w};--th:${shape.h}`} data-floor>
+      {tiles.map((t, i) => (
+        <span class:list={['t', `t--v${t.variant}`, { lit: i === lit }]}>
+          {kind === 'buttons' && <span class="btn">{t.label}</span>}
+          {kind === 'chips' && <span class="chip">{t.label}</span>}
+          {kind === 'inputs' && (
+            <span class="inp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+              <span>{t.label}</span>
+            </span>
+          )}
+          {kind === 'toggles' && (t.variant === 3 ? <span class="rd"><i /></span> : t.variant === 2 ? <span class="cb"><i /></span> : <span class="sw"><i /></span>)}
+        </span>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Move the lit tile around the middle of each floor every couple of seconds
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll<HTMLElement>('[data-floor]').forEach((grid, n) => {
+      const tiles = [...grid.children] as HTMLElement[];
+      const cols = Number(getComputedStyle(grid).getPropertyValue('--cols')) || 9;
+      const rows = Math.ceil(tiles.length / cols);
+      let at = tiles.findIndex((t) => t.classList.contains('lit'));
+      let visible = false;
+      new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(grid);
+      setTimeout(() => {
+        setInterval(() => {
+          if (!visible || document.hidden) return;
+          tiles[at]?.classList.remove('lit');
+          const row = 2 + Math.floor(Math.random() * 3); // rows that are always in view, close enough to read
+          const col = 2 + Math.floor(Math.random() * Math.max(1, cols - 4));
+          at = Math.min(tiles.length - 1, row * cols + col);
+          tiles[at]?.classList.add('lit');
+        }, 2000);
+      }, n * 450);
+    });
+  }
+</script>
+
+<style>
+  .floor {
+    /* 1 unit = 1% of the floor's width */
+    --f: 1cqw;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    container-type: size;
+    background:
+      radial-gradient(60% 50% at 50% 78%, rgba(0, 95, 249, 0.30), rgba(0, 95, 249, 0) 70%),
+      radial-gradient(90% 70% at 50% 0%, #161a21 0%, #07080b 72%);
+    font-family: var(--slate);
+    letter-spacing: -0.01em;
+  }
+  .floor__glow {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 70cqw;
+    height: 26cqh;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, rgba(133, 203, 255, 0.18), transparent);
+    filter: blur(2cqw);
+  }
+  .floor__plane {
+    position: absolute;
+    left: 50%;
+    top: 36cqh;
+    width: 175cqw;
+    translate: -50% 0;
+    perspective: 90cqw;
+    perspective-origin: 50% 0%;
+    mask-image: linear-gradient(to bottom, transparent 0, #000 22cqh), radial-gradient(60% 120% at 50% 60%, #000 45%, transparent 90%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+  .floor__grid {
+    --gap: calc(1.1 * var(--f));
+    --cw: calc(var(--tw) * var(--f));
+    display: grid;
+    grid-template-columns: repeat(var(--cols), var(--cw));
+    grid-auto-rows: calc(var(--th) * var(--f));
+    gap: var(--gap);
+    justify-content: center;
+    transform: rotateX(63deg);
+    transform-origin: 50% 0%;
+    animation: drift 14s linear infinite;
+  }
+  @keyframes drift {
+    to { translate: calc(-1 * (var(--cw) + var(--gap))) 0; }
+  }
+
+  .t {
+    display: grid;
+    place-items: center;
+    border-radius: calc(1.6 * var(--f));
+    background: #111316;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    transition: background 0.8s ease, box-shadow 0.8s ease;
+  }
+  .t--v1 { background: #1a1c20; }
+
+  /* ---------- buttons (dark-mode Slate: primary = Neutral-200, secondary = outline) ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 82%;
+    height: 64%;
+    border-radius: calc(0.9 * var(--f));
+    font-size: calc(1.55 * var(--f));
+    font-weight: 500;
+    white-space: nowrap;
+    transition: box-shadow 0.6s ease, background 0.6s ease, color 0.6s ease;
+  }
+  .t--v0 .btn, .t--v2 .btn { background: #eef0f4; color: #2a2a2a; }
+  .t--v1 .btn { color: #f6f8fa; box-shadow: inset 0 0 0 1.5px #a5a8ab; }
+  .t--v3 .btn { color: #ef8996; box-shadow: inset 0 0 0 1.5px #a5a8ab; }
+  .floor--buttons .t.lit {
+    background: #0d1a33;
+    box-shadow: 0 0 calc(5 * var(--f)) rgba(0, 95, 249, 0.55);
+  }
+  .floor--buttons .t.lit .btn {
+    background: #fff;
+    color: #2a2a2a;
+    box-shadow: 0 0 0 calc(0.3 * var(--f)) #07080b, 0 0 0 calc(0.6 * var(--f)) #85cbff;
+  }
+
+  /* ---------- chips and tags ---------- */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 90%;
+    height: 62%;
+    padding: 0 calc(1.4 * var(--f));
+    border-radius: 99px;
+    font-size: calc(1.45 * var(--f));
+    white-space: nowrap;
+    color: #dee0e4;
+    box-shadow: inset 0 0 0 1.5px #44474b;
+    transition: box-shadow 0.6s ease, background 0.6s ease, color 0.6s ease;
+  }
+  .floor--chips .t { background: transparent; box-shadow: none; }
+  .t--v1 .chip { background: rgba(206, 247, 229, 0.12); color: #9be3c7; box-shadow: none; }
+  .t--v3 .chip { background: rgba(227, 244, 255, 0.10); color: #a1d8ff; box-shadow: none; }
+  .floor--chips .t.lit .chip {
+    background: #f6f8fa;
+    color: #2a2a2a;
+    font-weight: 500;
+    box-shadow: 0 0 calc(4 * var(--f)) rgba(0, 95, 249, 0.7), 0 0 0 calc(0.35 * var(--f)) #005ff9;
+  }
+
+  /* ---------- input fields ---------- */
+  .inp {
+    display: flex;
+    align-items: center;
+    gap: calc(1 * var(--f));
+    width: 88%;
+    height: 66%;
+    padding: 0 calc(1.4 * var(--f));
+    border-radius: calc(0.9 * var(--f));
+    background: #191919;
+    box-shadow: inset 0 0 0 1.5px #44474b;
+    color: #979b9f;
+    font-size: calc(1.5 * var(--f));
+    transition: box-shadow 0.6s ease, color 0.6s ease;
+  }
+  .inp svg { width: calc(2 * var(--f)); height: calc(2 * var(--f)); flex: none; }
+  .t--v2 .inp svg, .t--v3 .inp svg { display: none; }
+  .floor--inputs .t { background: transparent; box-shadow: none; }
+  .floor--inputs .t.lit .inp {
+    color: #f6f8fa;
+    box-shadow: inset 0 0 0 1.5px #c9ccd0, 0 0 0 calc(0.3 * var(--f)) #07080b, 0 0 0 calc(0.65 * var(--f)) #0a5dae, 0 0 calc(5 * var(--f)) rgba(0, 95, 249, 0.6);
+  }
+
+  /* ---------- switches, check-boxes, radios ---------- */
+  .sw {
+    position: relative;
+    width: 58%;
+    height: 32%;
+    border-radius: 99px;
+    box-shadow: inset 0 0 0 1.5px #696e75;
+    transition: background 0.6s ease, box-shadow 0.6s ease;
+  }
+  .sw i {
+    position: absolute;
+    top: 9%;
+    left: 6%;
+    height: 82%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #696e75;
+    transition: left 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.6s ease;
+  }
+  .t--v1 .sw { background: #eef0f4; box-shadow: none; }
+  .t--v1 .sw i { left: auto; right: 6%; background: #2a2a2a; }
+  .cb, .rd {
+    display: grid;
+    place-items: center;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    box-shadow: inset 0 0 0 1.5px #696e75;
+  }
+  .rd { border-radius: 50%; }
+  .cb i, .rd i { width: 45%; aspect-ratio: 1; border-radius: inherit; }
+  .t--v2:nth-child(3n) .cb { background: #eef0f4; box-shadow: none; }
+  .t--v3:nth-child(2n) .rd i { background: #eef0f4; }
+  .floor--toggles .t.lit {
+    background: #0d1a33;
+    box-shadow: 0 0 calc(5 * var(--f)) rgba(0, 95, 249, 0.6);
+  }
+  .floor--toggles .t.lit .sw { background: #005ff9; box-shadow: none; }
+  .floor--toggles .t.lit .sw i { left: 52%; background: #fff; }
+  .floor--toggles .t.lit .cb { background: #005ff9; box-shadow: none; }
+  .floor--toggles .t.lit .rd { box-shadow: inset 0 0 0 1.5px #005ff9; }
+  .floor--toggles .t.lit .rd i { background: #005ff9; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .floor__grid { animation: none; }
+  }
+</style>

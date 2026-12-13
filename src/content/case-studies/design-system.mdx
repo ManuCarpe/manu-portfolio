@@ -1,17 +1,224 @@
 ---
 order: 3
 title: Building the design system underneath
-summary: Designed Drip, an Australian micro-investing app where kids learn to invest and parents stay in control.
-cover: ../../assets/case-studies/cover-phone.png
-coverAlt: Hands holding a phone with floating message cards
-hero: ../../assets/case-studies/cover-phone.png
-heroAlt: Hands holding a phone with floating message cards
+summary: "A design system at UST —\n130 colour tokens, 33 components, two modes."
+cover: ../../assets/case-studies/cover-slate.png
+coverAlt: An exploded view of a Slate button, its focus ring, label, layout, fill and state layers stacked apart
+heroArt: system
+client: UST
+year: "2024"
+tags:
+  - Design systems
+  - Design tokens
+  - Component library
+  - Light and dark modes
+  - Travel booking
+about:
+  - This is a design system I worked on at UST, built for a travel booking platform — a B2C hotel booking product for Australia and India, and its B2B counterpart.
+  - I contributed to building and scaling it, and to rolling it out across 30% of the product. This case study covers its foundations — colour, typography, spacing and sizing, shape and elevation — and the component library built on them.
 ---
 
 import Section from '../../components/case-study/Section.astro';
+import Split from '../../components/case-study/Split.astro';
+import Topic from '../../components/case-study/Topic.astro';
+import Lead from '../../components/case-study/Lead.astro';
+import Statement from '../../components/case-study/Statement.astro';
 
-{/* Placeholder page — write the real case study here (see drip.mdx for the building blocks). */}
+import Media from '../../components/case-study/ds/Media.astro';
+import Showcase from '../../components/case-study/ds/Showcase.astro';
+import Palette from '../../components/case-study/ds/Palette.astro';
+import TokenTiers from '../../components/case-study/ds/TokenTiers.astro';
+import TokenName from '../../components/case-study/ds/TokenName.astro';
+import TokenCategories from '../../components/case-study/ds/TokenCategories.astro';
+import ModeCompare from '../../components/case-study/ds/ModeCompare.astro';
+import StateExplorer from '../../components/case-study/ds/StateExplorer.astro';
+import SpaceShape from '../../components/case-study/ds/SpaceShape.astro';
+import Elevation from '../../components/case-study/ds/Elevation.astro';
+import Library from '../../components/case-study/ds/Library.astro';
+import ComponentShowcase from '../../components/case-study/ds/ComponentShowcase.astro';
+import TypeSpecimen from '../../components/case-study/ds/TypeSpecimen.astro';
+import Changelog from '../../components/case-study/ds/Changelog.astro';
 
-<Section title="Coming soon">
-  This case study is being written. In the meantime, have a look at the others from the side menu.
+{/*
+  Design system blocks live in src/components/case-study/ds/. Their colours, token names, text
+  styles and changelog all come from slate.ts — the system's real values, taken from the
+  web colour system and web component system Figma files. On top of the usual blocks (see drip.mdx):
+
+  <Media>            a video or a UI mockup. An empty one is a placeholder saying what goes there
+                     (the file path shows only while you run `npm run dev`).
+                       video: put the .mp4 in public/case-studies/design-system/ → video="/case-studies/design-system/walkthrough.mp4"
+                       image: put it in src/assets/case-studies/design-system/, import it at the top → src={img}
+                     frame="stage" dark presentation stage · frame="browser" desktop window · ratio={16 / 9}
+                     art="buttons" | "chips" | "inputs" | "toggles" — the component floor shown until the file is added
+  <Showcase>         media side by side (cols="1.45fr 1fr" for unequal widths)
+  <Palette>          colour bands + primitive ramps
+  <TokenTiers>       primitive → system token → where it's used
+  <TokenName>        how a token name reads (sd · sys · context · role)
+  <TokenCategories>  all 130 system tokens by role, with a Light / Dark switch
+  <ModeCompare>      the same screen built from tokens, light and dark side by side
+  <SpaceShape>       to scale — show="space": space scale + control heights · show="shape": radius + border widths
+  <Elevation>        the six elevation levels with their real shadows
+  <Library>          all 33 base components with their sets, variants and status
+  <StateExplorer>    the real Button: variant × size × state × icon × mode, driven by a properties panel
+  <ComponentShowcase> live input, section message, tags, chips, switch, check-box and snackbar
+  <TypeSpecimen>     Inter specimen + the system's text styles
+  <Changelog>        the 2024 release timeline
+*/}
+
+<Section title="What the system is">
+  This is a design system I worked on at UST, built for a travel booking platform — a hotel booking product for travellers in Australia and India, and its B2B counterpart.
+
+  I contributed to building and scaling it, and to rolling it out across 30% of the product. The system has two layers: foundations — colour, typography, spacing and sizing, shape and elevation — and a library of 33 base components built on top of them.
+
+  <Lead>130 colour tokens, 33 components, 1,298 variants — one language underneath every screen.</Lead>
+</Section>
+
+<Section title="Foundations first" index={false}>
+  The system had to serve two products on one platform, in light and dark mode, with several designers working on it at the same time. Picking values screen by screen doesn't survive that. The same grey gets chosen three different ways, spacing drifts by a pixel here and there, and dark mode turns into a second design.
+
+  <Lead>Every value had to stop being a number and become a decision with a name.</Lead>
+
+  So the system starts with five foundations, each a set of named tokens. Components come after, and only ever read from them.
+
+  <Lead>Colour<br />Typography<br />Spacing and sizing<br />Shape<br />Elevation</Lead>
+</Section>
+
+<Section title="Colour">
+  Colour has two tiers. At the bottom sit the primitives — six ramps of raw colour: Black, Neutral, Blue, Green, Red and Yellow. They have no meaning on their own. Black-700 is just a colour.
+
+  On top sit the system tokens, which give each colour a job. `surface-brand-primary` is the primary button. In light mode it points to Black-700; in dark mode, to Neutral-200.
+
+  <Lead>One name for each job a colour does<br />Light and dark from the same set of names<br />States defined once, not redrawn per screen</Lead>
+
+  Screens only ever use system tokens. Change a primitive and every screen follows.
+
+  <Palette slot="after" />
+  <TokenTiers slot="after" />
+</Section>
+
+<Section title="A name that explains itself">
+  Every token name reads from the most general part to the most specific: the system, the token type, where the colour is applied, and what it does there. Read any name left to right and you know where it belongs.
+
+  <Lead>sd-sys-color-bg-primary: system prefix, system token, background colour, primary.</Lead>
+
+  <TokenName slot="after" />
+</Section>
+
+<Section title="Seven roles, 130 tokens">
+  System tokens are grouped by the job they do — background, surface, text, icon, border, extended and badge. Surface is the largest group, because every brand, neutral and status surface carries its hover, active, selected and disabled colours with it.
+
+  <Lead>Switch the mode below — all 130 change, and not one screen needs redrawing.</Lead>
+
+  <TokenCategories slot="after" />
+</Section>
+
+<Section title="One screen, two modes">
+  Because screens only name roles, dark mode isn't a second design. The listing below is built once, from system tokens only. Each side just sets the token values for its mode.
+
+  <Lead>The brand button flips from Black-700 to Neutral-200 — the name stays the same.</Lead>
+
+  Hover a token in the legend to see everywhere it's used, in both modes.
+
+  <ModeCompare slot="after" />
+</Section>
+
+<Section title="Typography">
+  Inter sets all of the UI text, and Gibson is kept for buttons. Text styles are built from Inter's sizes, line heights and weights — Regular, Medium and SemiBold — so designers apply a style, never a loose font size.
+
+  <Lead>Four text styles cover headings, body copy and small print.</Lead>
+
+  Each style is paired with the colour roles, so the text on a booking card is always both the right size and the right colour.
+
+  <TypeSpecimen slot="after" />
+</Section>
+
+<Section title="Spacing and sizing">
+  Space runs from 0 to 120px in 16 steps — every one a multiple of 4, plus a 2px step for tight spots. Every padding and gap inside a component comes from this scale.
+
+  <Lead>Components don't pick a number. They pick a token.</Lead>
+
+  Controls come in four heights — 32, 40, 48 and 56px — so a button and a field placed side by side always line up. The smallest still sits inside a 40px touch target.
+
+  <SpaceShape slot="after" show="space" />
+</Section>
+
+<Section title="Shape">
+  Corners come from a radius scale of seven steps, from none to full. Buttons and form fields share one 8px radius, so everything you can press or type into has the same shape.
+
+  <Lead>Edges are 1px at rest and 2px when something happens.</Lead>
+
+  Borders thicken to 2px on hover, active, selected and error — and focus is always the same Blue-800 ring, on every component.
+
+  <SpaceShape slot="after" show="shape" />
+</Section>
+
+<Section title="Elevation">
+  Elevation has six levels, from none to elevation-400, each built from two soft shadows in Black-900. A card, a menu and a dialog each pick a level, never a shadow of their own.
+
+  <Lead>Depth is a token too.</Lead>
+
+  Hover a card below to lift it to the next level.
+
+  <Elevation slot="after" />
+</Section>
+
+<Section title="A library of 33 components">
+  With the foundations in place, the component library sits on top: 33 base components, from avatars and buttons to date pickers and tables — 118 component sets and 1,298 variants in all. Every one of them reads its colour, type, space, shape and depth from the foundations.
+
+  Every page in the file carries a status, so developers can tell what's ready to build from what's still being designed.
+
+  <Lead>Five components were still in progress — and the file says so, instead of leaving people to guess.</Lead>
+
+  <Library slot="after" />
+</Section>
+
+<Section title="Every state, specified">
+  Button is the biggest component in the system: 270 variants across primary, secondary and critical, four sizes from 32 to 56px, six states and four icon layouts. Every colour in it is a token — hover is `surface-brand-primary-hover`, never a darker shade picked by eye.
+
+  <Lead>Pick any combination. The panel is the same set of properties a designer sets in Figma.</Lead>
+
+  <StateExplorer slot="after" />
+</Section>
+
+<Section title="Built from the same parts">
+  Inputs, messages, tags, chips, switches and check-boxes all read the same tokens, share the same 8px radius and use the same focus ring. A search form, a filter bar and a booking confirmation end up feeling like one product.
+
+  <Lead>The switch, the chips and the first input below are live — try them.</Lead>
+
+  <ComponentShowcase slot="after" />
+</Section>
+
+<Media frame="stage" kind="mockup" art="chips" label="UI presentation — the system across the product" ratio={16 / 9} hint="src/assets/case-studies/design-system/stage.png" />
+
+<Section title="Shipped like software">
+  The colour system went into alpha testing in April 2024 and moved through versioned releases over the next six weeks. Every change is logged with a date, a version and the exact tokens it touched, so the teams using the system always know what moved.
+
+  <Lead>A design system people build on has to tell them when it changes.</Lead>
+
+  <Changelog slot="after" />
+</Section>
+
+<Showcase cols="1.45fr 1fr" ratio={2.4}>
+  <Media kind="mockup" art="inputs" label="Web — hotel booking" hint="src/assets/case-studies/design-system/web.png" />
+  <Media kind="mockup" art="toggles" label="Mobile" hint="src/assets/case-studies/design-system/mobile.png" />
+</Showcase>
+
+<Section title="What it changed">
+  What shared foundations give each group that works with them.
+
+  <Split slot="after">
+    <Topic title="For designers">
+      **Start from parts that already know the rules.** Pick a role, not a hex, and drop in components that come with their sizes, states and focus ring built in.
+    </Topic>
+
+    <Topic title="For engineers">
+      **One name for one decision.** A handoff names the token — `sd-sys-color-text-secondary`, `space-200`, `radius-50` — not a raw value, so what gets built carries the intent, not just the number.
+    </Topic>
+
+    <Topic title="For the product">
+      **Rolled out across 30% of the product.** Every screen moved onto the system shares one set of foundations, with dark values already defined for every colour role.
+    </Topic>
+
+    <Statement>The system underneath is what lets every screen above it move faster — and still feel like one product.</Statement>
+  </Split>
 </Section>

@@ -1,0 +1,277 @@
+---
+// The component library at a glance: all 33 base components from the Slate component file,
+// each with its component sets, variant count and main properties. Filter by status; the
+// status legend is the one the file itself uses on its About page.
+//   <Library slot="after" />
+import './slate.css';
+import { library } from './slate';
+
+const total = {
+  components: library.length,
+  sets: library.reduce((a, c) => a + c.sets, 0),
+  variants: library.reduce((a, c) => a + c.variants, 0),
+  wip: library.filter((c) => c.wip).length,
+};
+const max = Math.max(...library.map((c) => c.variants));
+const fmt = (n: number) => n.toLocaleString('en-US');
+const legend = [
+  { icon: '✅', label: 'Completed', note: 'Developers can start building' },
+  { icon: '☑️', label: 'Completed, not published', note: 'Waiting for the lead to sign off' },
+  { icon: '⌛', label: 'In progress', note: 'Being designed' },
+  { icon: '🔍', label: 'Research', note: 'Still being explored' },
+  { icon: '📁', label: 'Archive', note: 'Old and rejected designs' },
+];
+---
+
+<div class="lib" data-lib data-filter="all">
+  <div class="lib__top">
+    <dl class="stats">
+      <div><dt>Base components</dt><dd>{total.components}</dd></div>
+      <div><dt>Component sets</dt><dd>{total.sets}</dd></div>
+      <div><dt>Variants</dt><dd>{fmt(total.variants)}</dd></div>
+    </dl>
+    <div class="filter" role="group" aria-label="Filter components">
+      <button aria-pressed="true" data-f="all">All</button>
+      <button aria-pressed="false" data-f="ready">Ready <span>{total.components - total.wip}</span></button>
+      <button aria-pressed="false" data-f="wip">In progress <span>{total.wip}</span></button>
+    </div>
+  </div>
+
+  <ol class="grid">
+    {library.map((c) => (
+      <li class:list={['card', { wip: c.wip }]} data-wip={c.wip ? '1' : '0'}>
+        <div class="card__head">
+          <span class="card__name">{c.name}</span>
+          {c.wip && <span class="card__wip" title="In progress">⌛</span>}
+        </div>
+        <span class="card__count">
+          {c.variants ? <><b>{fmt(c.variants)}</b> variant{c.variants === 1 ? '' : 's'}</> : <b>Designing</b>}
+          {c.sets > 1 && <> · {c.sets} sets</>}
+        </span>
+        <span class="card__bar" aria-hidden="true"><i style={`width:${c.variants ? Math.max(2, Math.sqrt(c.variants / max) * 100) : 0}%`}></i></span>
+        {c.props.length > 0 && (
+          <span class="card__props">
+            {c.props.slice(0, 4).map((p) => <em>{p}</em>)}
+          </span>
+        )}
+      </li>
+    ))}
+    <li class="card card--extra">
+      <div class="card__head"><span class="card__name">Plus additional components</span></div>
+      <span class="card__count">Input group ⌛ · Popover base · Header &amp; Footer — and foundation pages for Borders, Elevation, Space and Action list width</span>
+    </li>
+  </ol>
+
+  <ul class="legend" aria-label="Status legend from the component file">
+    {legend.map((l) => (
+      <li><span class="legend__i" aria-hidden="true">{l.icon}</span><b>{l.label}</b><span>{l.note}</span></li>
+    ))}
+  </ul>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lib]').forEach((root) => {
+    root.querySelectorAll<HTMLButtonElement>('.filter button').forEach((b) =>
+      b.addEventListener('click', () => {
+        root.dataset.filter = b.dataset.f;
+        root.querySelectorAll('.filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      })
+    );
+  });
+</script>
+
+<style>
+  .lib {
+    --k: calc(100cqw / 1000);
+    container-type: inline-size;
+    padding: calc(36 * var(--k));
+    border-radius: max(12px, calc(24 * var(--k)));
+    background: #191919;
+    color: #f6f8fa;
+    font-family: var(--slate);
+    letter-spacing: -0.01em;
+  }
+  .lib__top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: calc(28 * var(--k));
+  }
+  .stats {
+    display: flex;
+    gap: calc(48 * var(--k));
+    margin: 0;
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: calc(4 * var(--k));
+  }
+  .stats dt {
+    font-size: max(11px, calc(13 * var(--k)));
+    color: #979b9f;
+  }
+  .stats dd {
+    margin: 0;
+    font-size: max(28px, calc(64 * var(--k)));
+    font-weight: 600;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+  }
+
+  .filter {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: #2a2a2a;
+  }
+  .filter button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: calc(8 * var(--k)) calc(16 * var(--k));
+    min-height: 30px;
+    border-radius: 999px;
+    font-family: var(--slate);
+    font-size: max(12px, calc(14 * var(--k)));
+    font-weight: 500;
+    color: #adb1b5;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .filter button span {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    opacity: 0.7;
+  }
+  .filter button[aria-pressed='true'] {
+    background: #eef0f4;
+    color: #2a2a2a;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: calc(8 * var(--k));
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--k));
+    min-height: calc(132 * var(--k));
+    padding: calc(16 * var(--k));
+    border-radius: calc(14 * var(--k));
+    background: #202020;
+    box-shadow: inset 0 0 0 1px #2a2a2a;
+    transition: opacity 0.35s ease, background 0.25s ease, box-shadow 0.25s ease;
+  }
+  .card:hover {
+    background: #2a2a2a;
+    box-shadow: inset 0 0 0 1px #44474b;
+  }
+  .card--extra {
+    grid-column: span 3;
+    justify-content: center;
+    background: transparent;
+    box-shadow: inset 0 0 0 1px #313336;
+    border: 0;
+  }
+  .card--extra:hover {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px #313336;
+  }
+  .card.wip {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px #313336;
+  }
+  [data-filter='ready'] .card[data-wip='1'],
+  [data-filter='wip'] .card[data-wip='0'] {
+    opacity: 0.12;
+  }
+  .card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .card__name {
+    font-size: max(13px, calc(17 * var(--k)));
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .card__wip {
+    font-size: max(11px, calc(13 * var(--k)));
+  }
+  .card__count {
+    font-size: max(10px, calc(12.5 * var(--k)));
+    color: #979b9f;
+  }
+  .card__count b {
+    font-weight: 600;
+    color: #f6f8fa;
+  }
+  .card__bar {
+    height: 3px;
+    border-radius: 3px;
+    background: #2a2a2a;
+    overflow: hidden;
+  }
+  .card__bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #85cbff, #046ede);
+  }
+  .card.wip .card__bar i {
+    background: #696e75;
+  }
+  .card__props {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: auto;
+  }
+  .card__props em {
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: max(9px, calc(10.5 * var(--k)));
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #2a2a2a;
+    color: #adb1b5;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(8 * var(--k)) calc(24 * var(--k));
+    margin-top: calc(24 * var(--k));
+    padding-top: calc(20 * var(--k));
+    border-top: 1px solid #2a2a2a;
+    font-size: max(10px, calc(12.5 * var(--k)));
+    color: #979b9f;
+  }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend b {
+    font-weight: 500;
+    color: #f6f8fa;
+  }
+  .legend li > span:last-child::before {
+    content: '— ';
+  }
+
+  @media (max-width: 767px) {
+    .lib { padding: 16px; }
+    .stats { gap: 18px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .card { min-height: 0; padding: 12px; }
+    .card__props { display: none; }
+    .card--extra { grid-column: span 2; }
+    .legend li > span:last-child { display: none; }
+  }
+</style>

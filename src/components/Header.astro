@@ -116,19 +116,14 @@ const { active, solid = false, overlay = false } = Astro.props;
 
   /* ---------- Progressive blur ----------
      Stacked layers, each blurring a bit more than the last and masked to a shorter band at
-     the top, so the blur ramps from strong (top) to none (bottom). Always on, on every page. */
+     the top, so the blur ramps from strong (top) to none (bottom). No colour wash on top. Always on, on every page. */
   .pblur {
     position: absolute;
     inset: 0 0 auto;
     height: calc(100% + 28px);
     z-index: -1;
     pointer-events: none;
-    background: linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--bg) 83%, transparent) 0%,
-      color-mix(in srgb, var(--bg) 50%, transparent) 55%,
-      transparent 100%
-    );
+    /* blur only — no tint, so what's underneath keeps its own colour */
   }
   .pblur i {
     position: absolute;

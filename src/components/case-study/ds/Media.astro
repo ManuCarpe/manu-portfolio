@@ -1,0 +1,303 @@
+---
+// A slot for a video or a UI mockup. Leave out `video` and `src` and it shows a placeholder
+// that says what goes there (the file path hint only shows while you run `npm run dev`).
+//
+//   <Media video="/case-studies/design-system/walkthrough.mp4" poster={img} />   autoplays muted when in view
+//   <Media src={mockup} alt="…" />                                              an image
+//   <Media frame="stage" … />     on a dark stage with a glow — for the hero-style presentation shots
+//   <Media frame="browser" … />   inside a browser window — for desktop UI
+//   <Media kind="mockup" label="Atlas — tables" />                              placeholder for an image
+//   art="buttons"   while empty, show a floor of that Slate component instead of a plain placeholder
+//                   (buttons · chips · inputs · toggles — see FloorArt.astro)
+//   ratio={16 / 9}  shape of the media (and of the placeholder) — width / height
+//   caption="…"     small line under it
+//
+// Videos go in public/case-studies/design-system/ (mp4, H.264, muted). Images go in
+// src/assets/case-studies/design-system/ and are imported at the top of the .mdx.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import FloorArt from './FloorArt.astro';
+
+interface Props {
+  video?: string;
+  poster?: ImageMetadata;
+  src?: ImageMetadata;
+  alt?: string;
+  ratio?: number;
+  frame?: 'none' | 'stage' | 'browser';
+  kind?: 'video' | 'mockup';
+  label?: string;
+  caption?: string;
+  /** where the file should go — shown in the placeholder while you run the dev server */
+  hint?: string;
+  /** while empty, show a floor of this Slate component */
+  art?: 'buttons' | 'chips' | 'inputs' | 'toggles';
+}
+const {
+  video,
+  poster,
+  src,
+  alt = '',
+  ratio = 16 / 9,
+  frame = 'none',
+  kind = video ? 'video' : 'mockup',
+  label = kind === 'video' ? 'Video' : 'UI mockup',
+  caption,
+  hint,
+  art,
+} = Astro.props;
+const empty = !video && !src;
+const dev = import.meta.env.DEV;
+const shape = src && !video ? `${src.width} / ${src.height}` : `${ratio}`;
+---
+
+<figure class:list={['media', `media--${frame}`]}>
+  <div class="media__frame">
+    {frame === 'browser' && (
+      <div class="media__bar" aria-hidden="true">
+        <i></i><i></i><i></i>
+        <span class="media__url"></span>
+      </div>
+    )}
+    <div class="media__box" style={`aspect-ratio:${shape}`}>
+      {video ? (
+        <video
+          class="media__el"
+          src={video}
+          poster={poster?.src}
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          aria-label={alt || label}
+          data-media-video
+        />
+      ) : src ? (
+        <Image class="media__el" src={src} alt={alt} widths={[800, 1200, 1667, 2400].filter((w) => w <= src.width)} sizes="(max-width: 1023px) 100vw, 56vw" />
+      ) : art ? (
+        <div class="media__art" role="img" aria-label={label}>
+          <FloorArt kind={art} />
+          <span class="media__tag">
+            <span class="media__tag-ic" aria-hidden="true">
+              {kind === 'video' ? (
+                <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 8.5h18" /></svg>
+              )}
+            </span>
+            {label}
+          </span>
+          {dev && hint && <span class="media__hint media__hint--art">{hint}</span>}
+        </div>
+      ) : (
+        <div class="media__empty" role="img" aria-label={`${label} coming soon`}>
+          <span class="media__icon" aria-hidden="true">
+            {kind === 'video' ? (
+              <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" /></svg>
+            ) : (
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 8.5h18M6.5 6.2h.01M9 6.2h.01" /></svg>
+            )}
+          </span>
+          <span class="media__label">{label}</span>
+          {dev && hint && <span class="media__hint">{hint}</span>}
+        </div>
+      )}
+    </div>
+  </div>
+  {caption && <figcaption class="media__cap">{caption}</figcaption>}
+</figure>
+
+<script>
+  // Play videos only while they're on screen
+  const vids = document.querySelectorAll<HTMLVideoElement>('[data-media-video]');
+  if (vids.length) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting && !still) v.play().catch(() => {});
+          else v.pause();
+        }),
+      { threshold: 0.25 }
+    );
+    vids.forEach((v) => {
+      if (still) v.controls = true;
+      io.observe(v);
+    });
+  }
+</script>
+
+<style>
+  .media {
+    --k: calc(100cqw / 1000);
+    margin: 0;
+    width: 100%;
+    container-type: inline-size;
+  }
+  .media__frame {
+    position: relative;
+  }
+  .media__box {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #0d0e10;
+  }
+  .media__el {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ----- placeholder ----- */
+  .media__empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: max(8px, calc(14 * var(--k)));
+    color: rgba(255, 255, 255, 0.55);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.09) 1px, transparent 1.4px) 0 0 / max(14px, calc(22 * var(--k))) max(14px, calc(22 * var(--k))),
+      radial-gradient(70% 80% at 50% 50%, #17191d, #0b0c0e);
+  }
+  .media__empty::after {
+    content: '';
+    position: absolute;
+    inset: max(10px, calc(16 * var(--k)));
+    border: 1px dashed rgba(255, 255, 255, 0.14);
+    border-radius: max(8px, calc(14 * var(--k)));
+    pointer-events: none;
+  }
+  .media__icon {
+    display: grid;
+    place-items: center;
+    width: max(44px, calc(76 * var(--k)));
+    height: max(44px, calc(76 * var(--k)));
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+  }
+  .media__icon svg {
+    width: 42%;
+    height: 42%;
+  }
+  .media__label {
+    font-family: var(--display);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: max(14px, calc(26 * var(--k)));
+    letter-spacing: 0.01em;
+    color: #fff;
+  }
+  .media__hint {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: max(10px, calc(13 * var(--k)));
+    letter-spacing: 0;
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  /* ----- component floor (empty slot with art) ----- */
+  .media__art {
+    position: absolute;
+    inset: 0;
+  }
+  .media__tag {
+    position: absolute;
+    left: max(10px, calc(22 * var(--k)));
+    top: max(10px, calc(22 * var(--k)));
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: max(6px, calc(10 * var(--k)));
+    padding: max(5px, calc(8 * var(--k))) max(10px, calc(16 * var(--k))) max(5px, calc(8 * var(--k))) max(5px, calc(8 * var(--k)));
+    border-radius: 999px;
+    background: rgba(22, 24, 29, 0.6);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: max(11px, calc(15 * var(--k)));
+    letter-spacing: -0.01em;
+    color: #fff;
+  }
+  .media__tag-ic {
+    display: grid;
+    place-items: center;
+    width: max(18px, calc(28 * var(--k)));
+    height: max(18px, calc(28 * var(--k)));
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .media__tag-ic svg {
+    width: 50%;
+    height: 50%;
+  }
+  .media__hint--art {
+    position: absolute;
+    left: max(10px, calc(22 * var(--k)));
+    bottom: max(10px, calc(18 * var(--k)));
+    z-index: 2;
+  }
+
+  /* ----- stage: dark presentation backdrop ----- */
+  .media--stage .media__frame {
+    padding: calc(64 * var(--k)) calc(80 * var(--k));
+    background:
+      radial-gradient(55% 60% at 50% 100%, rgba(46, 84, 214, 0.38), transparent 70%),
+      radial-gradient(80% 70% at 50% 0%, #1a1c22, #08090b 75%);
+    overflow: hidden;
+  }
+  .media--stage .media__box {
+    border-radius: max(8px, calc(16 * var(--k)));
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08),
+      0 calc(40 * var(--k)) calc(90 * var(--k)) rgba(0, 0, 0, 0.6);
+  }
+
+  /* ----- browser window ----- */
+  .media--browser .media__frame {
+    border-radius: max(8px, calc(14 * var(--k)));
+    overflow: hidden;
+    background: #16181c;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 calc(24 * var(--k)) calc(60 * var(--k)) rgba(0, 0, 0, 0.18);
+  }
+  .media__bar {
+    display: flex;
+    align-items: center;
+    gap: max(5px, calc(8 * var(--k)));
+    height: max(26px, calc(40 * var(--k)));
+    padding: 0 max(10px, calc(16 * var(--k)));
+    background: #1e2025;
+  }
+  .media__bar i {
+    width: max(7px, calc(11 * var(--k)));
+    height: max(7px, calc(11 * var(--k)));
+    border-radius: 50%;
+    background: #3a3d44;
+  }
+  .media__url {
+    flex: 0 1 38%;
+    height: 50%;
+    margin: 0 auto;
+    border-radius: 999px;
+    background: #2a2d33;
+  }
+
+  .media__cap {
+    margin-top: max(10px, calc(16 * var(--k)));
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: max(13px, calc(16 * var(--k)));
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--muted);
+  }
+</style>

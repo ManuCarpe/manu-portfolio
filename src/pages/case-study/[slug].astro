@@ -8,6 +8,7 @@ import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import DripHeroArt from '../../components/case-study/DripHeroArt.astro';
 import ArmadaHeroArt from '../../components/case-study/ArmadaHeroArt.astro';
+import SystemHeroArt from '../../components/case-study/ds/SystemHeroArt.astro';
 import { site } from '../../data/site';
 import { slugify, sectionTitles } from '../../lib/slug';
 
@@ -114,6 +115,7 @@ const sections = sectionTitles(study.body).map((t) => ({ title: t, id: slugify(t
               fetchpriority="high"
             />
           )}
+          {heroArt === 'system' && <SystemHeroArt />}
           <h1 class="hero__title display">{title}</h1>
           {heroArt === 'drip' && <DripHeroArt />}
           {heroArt === 'armada' && <ArmadaHeroArt />}
@@ -346,8 +348,22 @@ const sections = sectionTitles(study.body).map((t) => ({ title: t, id: slugify(t
     background: #1f2633;
   }
   .hero--drip,
-  .hero--armada {
+  .hero--armada,
+  .hero--system {
     aspect-ratio: 1667 / 1415;
+  }
+  /* design system: black stage, title higher up so the tile floor has room */
+  .hero--system {
+    overflow: hidden;
+    background: #060708;
+  }
+  .hero--system .hero__title {
+    top: calc(170 * var(--k));
+    width: calc(1250 * var(--k));
+    font-size: calc(128 * var(--k));
+    background: linear-gradient(170deg, #fff 35%, #b9e3ff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
   }
   /* the iPad runs off the bottom edge */
   .hero--armada {
@@ -419,7 +435,8 @@ const sections = sectionTitles(study.body).map((t) => ({ title: t, id: slugify(t
       margin: 0 calc(-1 * var(--pad-x));
     }
     .hero__title,
-    .hero--armada .hero__title {
+    .hero--armada .hero__title,
+    .hero--system .hero__title {
       font-size: calc(150 * var(--k));
       width: calc(1300 * var(--k));
     }

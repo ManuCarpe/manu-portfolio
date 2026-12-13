@@ -1,0 +1,437 @@
+---
+// Slate's Button, specified the way the component file specifies it: variant, size, state and
+// icon from a Figma-style properties panel, in light or dark. The button and the readout
+// (tokens, size, padding, focus ring) update together. Every colour is a Slate token, and in
+// light mode each one matches the fill the component file uses.
+//   <StateExplorer slot="after" />
+import './slate.css';
+import { tokens, css, ref, buttonSizes } from './slate';
+
+type V = 'primary' | 'secondary' | 'critical';
+type S = 'enabled' | 'hover' | 'active' | 'focus' | 'disabled' | 'loader';
+const variants: { v: V; label: string }[] = [
+  { v: 'primary', label: 'Primary' },
+  { v: 'secondary', label: 'Secondary' },
+  { v: 'critical', label: 'Critical' },
+];
+const states: S[] = ['enabled', 'hover', 'active', 'focus', 'disabled', 'loader'];
+const sizes = Object.keys(buttonSizes) as (keyof typeof buttonSizes)[];
+const icons = ['None', 'Leading', 'Trailing', 'Icon only'];
+
+const spec = (v: V, s: S) => {
+  const fam = v === 'primary' ? 'primary' : 'secondary';
+  const suffix = s === 'hover' || s === 'active' || s === 'disabled' ? '-' + s : '';
+  const surface = `surface-brand-${fam}${suffix}`;
+  const label = s === 'disabled' ? 'text-disabled' : v === 'critical' ? 'text-critical' : `text-on-surface-brand-${fam}`;
+  const border = v === 'primary' || s === 'disabled' ? null : 'border-primary';
+  return { surface, label, border };
+};
+const table: Record<string, any> = {};
+for (const { v } of variants)
+  for (const s of states)
+    for (const m of ['light', 'dark'] as const) {
+      const { surface, label, border } = spec(v, s);
+      table[`${v}.${s}.${m}`] = [
+        { role: 'Surface', t: surface },
+        { role: 'Label', t: label },
+        ...(border ? [{ role: 'Border', t: border }] : []),
+      ].map((x) => ({ ...x, c: css(x.t, m), r: ref(x.t, m) }));
+    }
+const missing = Object.values(table).flat().filter((x: any) => !tokens[x.t]);
+if (missing.length) console.warn('StateExplorer: missing tokens', missing);
+const bg = { light: css('bg-primary', 'light'), dark: css('bg-primary', 'dark') };
+const first = table['primary.enabled.light'];
+const count = new Set(Object.values(table).flat().map((x: any) => x.t)).size;
+---
+
+<div class="se" data-se data-v="primary" data-s="enabled" data-m="light" data-z="LG" data-i="None">
+  <div class="se__canvas" data-canvas style={`background:${bg.light}`}>
+    <div class="se__top">
+      <span class="se__kicker">Button – Default</span>
+      <span class="se__dim" data-dim>LG · 48 high · 16 padding · radius 8</span>
+    </div>
+    <div class="se__stage">
+      <span class="btn" data-btn style={`background:${first[0].c};color:${first[1].c}`}>
+        <svg class="ic ic--lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2" /></svg>
+        <span class="btn__label" data-label>Search hotels</span>
+        <svg class="ic ic--trail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        <span class="spin" aria-hidden="true"></span>
+      </span>
+    </div>
+    <ul class="se__read" data-read>
+      {first.map((x: any) => (
+        <li><span>{x.role}</span><i style={`background:${x.c}`}></i><code>{x.t}</code><small>{x.r}</small></li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="panel" role="group" aria-label="Button properties">
+    <div class="panel__top">
+      <span class="panel__name">Button – Default</span>
+      <span class="panel__tools" aria-hidden="true"><i></i><i></i><i></i></span>
+    </div>
+    <p class="panel__section">Properties</p>
+    <div class="prop">
+      <span class="prop__k"><i class="diamond"></i>Variant</span>
+      <span class="seg" data-prop="v">{variants.map((x, i) => <button aria-pressed={String(i === 0)} data-val={x.v}>{x.label}</button>)}</span>
+    </div>
+    <div class="prop">
+      <span class="prop__k"><i class="diamond"></i>Size</span>
+      <span class="seg" data-prop="z">{sizes.map((z) => <button aria-pressed={String(z === 'LG')} data-val={z}>{z}</button>)}</span>
+    </div>
+    <div class="prop prop--wrap">
+      <span class="prop__k"><i class="diamond"></i>State</span>
+      <span class="seg" data-prop="s">{states.map((s, i) => <button aria-pressed={String(i === 0)} data-val={s}>{s[0].toUpperCase() + s.slice(1)}</button>)}</span>
+    </div>
+    <div class="prop prop--wrap">
+      <span class="prop__k"><i class="diamond"></i>Icon</span>
+      <span class="seg" data-prop="i">{icons.map((x, i) => <button aria-pressed={String(i === 0)} data-val={x}>{x}</button>)}</span>
+    </div>
+    <div class="prop">
+      <span class="prop__k"><i class="mode-ic"></i>Mode</span>
+      <span class="seg" data-prop="m"><button aria-pressed="true" data-val="light">Light</button><button aria-pressed="false" data-val="dark">Dark</button></span>
+    </div>
+    <label class="prop">
+      <span class="prop__k"><i class="tt">T</i>Text</span>
+      <input class="field" type="text" value="Search hotels" maxlength="22" data-input aria-label="Button text" />
+    </label>
+    <p class="panel__note">Every colour here is one of <b>{count}</b> system tokens; every size comes from four size rules.</p>
+  </div>
+
+  <script type="application/json" is:inline data-table set:html={JSON.stringify({ table, bg, sizes: buttonSizes })}></script>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-se]').forEach((root) => {
+    const { table, bg, sizes } = JSON.parse(root.querySelector('[data-table]')!.textContent || '{}');
+    const btn = root.querySelector<HTMLElement>('[data-btn]')!;
+    const label = root.querySelector<HTMLElement>('[data-label]')!;
+    const canvas = root.querySelector<HTMLElement>('[data-canvas]')!;
+    const read = root.querySelector<HTMLElement>('[data-read]')!;
+    const dim = root.querySelector<HTMLElement>('[data-dim]')!;
+    const render = () => {
+      const { v, s, m, z, i } = root.dataset as Record<string, string>;
+      const rows = table[`${v}.${s}.${m}`] as { t: string; c: string; r: string; role: string }[];
+      const surface = rows.find((x) => x.role === 'Surface')!;
+      const lab = rows.find((x) => x.role === 'Label')!;
+      const border = rows.find((x) => x.role === 'Border');
+      const size = sizes[z];
+      btn.style.background = surface.c;
+      btn.style.color = lab.c;
+      btn.style.setProperty('--h', size.h);
+      btn.style.setProperty('--px', size.px);
+      const ring = s === 'focus' ? `, 0 0 0 calc(2 * var(--u)) ${bg[m]}, 0 0 0 calc(4 * var(--u)) #0A5DAE` : '';
+      btn.style.boxShadow = (border ? `inset 0 0 0 var(--u) ${border.c}` : '0 0 0 0 transparent') + ring;
+      btn.dataset.icon = i;
+      btn.classList.toggle('is-loading', s === 'loader');
+      canvas.style.background = bg[m];
+      root.classList.toggle('is-dark', m === 'dark');
+      dim.textContent = `${z} · ${size.h} high${size.target ? ` (in a ${size.target}px target)` : ''} · ${i === 'Icon only' ? 'square' : size.px + ' padding'} · radius 8`;
+      const extra = s === 'focus' ? [{ role: 'Focus', t: 'focus ring', c: '#0A5DAE', r: 'Blue-800 · 2px, 4px out' }] : [];
+      read.innerHTML = [...rows, ...extra]
+        .map((x) => `<li><span>${x.role}</span><i style="background:${x.c}"></i><code>${x.t}</code><small>${x.r}</small></li>`)
+        .join('');
+    };
+    root.querySelectorAll<HTMLElement>('[data-prop]').forEach((seg) =>
+      seg.addEventListener('click', (e) => {
+        const b = (e.target as HTMLElement).closest('button');
+        if (!b) return;
+        seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        root.dataset[seg.dataset.prop!] = b.dataset.val!;
+        render();
+      })
+    );
+    root.querySelector<HTMLInputElement>('[data-input]')!.addEventListener('input', (e) => {
+      label.textContent = (e.target as HTMLInputElement).value || ' ';
+    });
+    render();
+  });
+</script>
+
+<style>
+  .se {
+    --k: calc(100cqw / 1000);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) calc(350 * var(--k));
+    gap: calc(14 * var(--k));
+    padding: calc(14 * var(--k));
+    border-radius: max(12px, calc(24 * var(--k)));
+    background: #f6f8fa;
+    font-family: var(--slate);
+    letter-spacing: -0.01em;
+  }
+
+  .se__canvas {
+    display: flex;
+    flex-direction: column;
+    padding: calc(24 * var(--k));
+    border-radius: calc(16 * var(--k));
+    box-shadow: inset 0 0 0 1px #eef0f4;
+    transition: background 0.45s ease, box-shadow 0.45s ease;
+  }
+  .is-dark .se__canvas {
+    box-shadow: inset 0 0 0 1px #313336;
+  }
+  .se__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: max(11px, calc(13.5 * var(--k)));
+    color: #979b9f;
+  }
+  .se__dim {
+    font-family: var(--mono);
+    font-size: max(10px, calc(12 * var(--k)));
+    color: #d1366f;
+    text-align: right;
+  }
+  .se__stage {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    min-height: calc(330 * var(--k));
+  }
+
+  /* the button, drawn at 1.6× its real size (1 Figma px = --u) */
+  .btn {
+    --u: calc(1.6 * 1.09 * var(--k));
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(8 * var(--u));
+    height: calc(var(--h, 48) * var(--u));
+    padding: 0 calc(var(--px, 16) * var(--u));
+    border-radius: calc(8 * var(--u));
+    font-size: calc(14 * var(--u));
+    font-weight: 500;
+    white-space: pre;
+    transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease, height 0.3s ease, padding 0.3s ease;
+  }
+  .ic {
+    display: none;
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
+    flex: none;
+  }
+  .btn[data-icon='Leading'] .ic--lead,
+  .btn[data-icon='Trailing'] .ic--trail,
+  .btn[data-icon='Icon only'] .ic--lead {
+    display: block;
+  }
+  .btn[data-icon='Icon only'] {
+    width: calc(var(--h, 48) * var(--u));
+    padding: 0;
+  }
+  .btn[data-icon='Icon only'] .btn__label {
+    display: none;
+  }
+  .spin {
+    display: none;
+    position: absolute;
+    width: calc(20 * var(--u));
+    height: calc(20 * var(--u));
+    border-radius: 50%;
+    border: calc(2 * var(--u)) solid currentColor;
+    border-right-color: transparent;
+    animation: spin 0.8s linear infinite;
+  }
+  .btn.is-loading > :not(.spin) {
+    visibility: hidden;
+  }
+  .btn.is-loading .spin {
+    display: block;
+  }
+  @keyframes spin {
+    to { rotate: 1turn; }
+  }
+
+  .se__read {
+    display: flex;
+    flex-direction: column;
+    gap: calc(4 * var(--k));
+  }
+  .se__read :global(li) {
+    display: grid;
+    grid-template-columns: calc(70 * var(--k)) auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(10 * var(--k));
+    padding: calc(9 * var(--k)) calc(12 * var(--k));
+    border-radius: calc(10 * var(--k));
+    background: rgba(127, 127, 127, 0.08);
+    font-size: max(11px, calc(13.5 * var(--k)));
+    color: #696e75;
+    transition: color 0.45s ease;
+  }
+  .is-dark .se__read :global(li) { color: #adb1b5; }
+  .se__read :global(i) {
+    width: max(14px, calc(18 * var(--k)));
+    height: max(14px, calc(18 * var(--k)));
+    border-radius: calc(5 * var(--k));
+    box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.35);
+  }
+  .se__read :global(code) {
+    font-family: var(--mono);
+    font-size: 0.98em;
+    color: #2a2a2a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 0.45s ease;
+  }
+  .is-dark .se__read :global(code) { color: #f6f8fa; }
+  .se__read :global(small) {
+    font-family: var(--mono);
+    font-size: 0.9em;
+  }
+
+  /* ----- properties panel ----- */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--k));
+    padding: calc(22 * var(--k)) calc(18 * var(--k));
+    border-radius: calc(16 * var(--k));
+    background: #fff;
+    box-shadow: 0 0 0 1px #eef0f4, 0 calc(10 * var(--k)) calc(30 * var(--k)) rgba(42, 42, 42, 0.06);
+    font-size: max(11px, calc(14 * var(--k)));
+    color: #2a2a2a;
+  }
+  .panel__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: calc(6 * var(--k));
+  }
+  .panel__name {
+    font-size: max(15px, calc(20 * var(--k)));
+    font-weight: 600;
+  }
+  .panel__tools { display: flex; gap: calc(10 * var(--k)); }
+  .panel__tools i {
+    width: calc(16 * var(--k));
+    height: calc(16 * var(--k));
+    min-width: 11px;
+    min-height: 11px;
+    border: 1.3px solid #2a2a2a;
+    border-radius: calc(4 * var(--k));
+  }
+  .panel__tools i:nth-child(2) { border-style: dotted; }
+  .panel__tools i:nth-child(3) { rotate: 45deg; border-radius: 2px; }
+  .panel__section {
+    margin-top: calc(4 * var(--k));
+    font-family: var(--slate);
+    font-size: max(11px, calc(14 * var(--k)));
+    color: #979b9f;
+  }
+  .prop {
+    display: grid;
+    grid-template-columns: calc(78 * var(--k)) minmax(0, 1fr);
+    align-items: center;
+    gap: calc(8 * var(--k));
+    min-height: calc(40 * var(--k));
+    padding: calc(5 * var(--k)) calc(6 * var(--k)) calc(5 * var(--k)) calc(10 * var(--k));
+    border-radius: calc(9 * var(--k));
+    background: #f6f8fa;
+  }
+  .prop--wrap {
+    grid-template-columns: 1fr;
+    gap: calc(6 * var(--k));
+    padding-top: calc(9 * var(--k));
+  }
+  .prop--wrap .seg { justify-content: flex-start; }
+  .prop__k {
+    display: flex;
+    align-items: center;
+    gap: calc(8 * var(--k));
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .diamond {
+    width: calc(10 * var(--k));
+    height: calc(10 * var(--k));
+    min-width: 7px;
+    min-height: 7px;
+    border: 1.3px solid #2a2a2a;
+    rotate: 45deg;
+    border-radius: 1.5px;
+  }
+  .mode-ic {
+    width: calc(12 * var(--k));
+    height: calc(12 * var(--k));
+    min-width: 9px;
+    min-height: 9px;
+    border-radius: 50%;
+    border: 1.3px solid #2a2a2a;
+    background: linear-gradient(90deg, #2a2a2a 50%, transparent 50%);
+  }
+  .tt {
+    font-style: normal;
+    font-size: 0.75em;
+    font-weight: 600;
+    padding: 0 3px;
+    border: 1.2px solid #2a2a2a;
+    border-radius: 3px;
+  }
+  .seg {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(3 * var(--k));
+    justify-content: flex-end;
+  }
+  .seg button {
+    padding: calc(5 * var(--k)) calc(8 * var(--k));
+    border-radius: calc(6 * var(--k));
+    font-family: var(--slate);
+    font-size: max(10px, calc(12.5 * var(--k)));
+    color: #696e75;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .seg button:hover { color: #2a2a2a; }
+  .seg button[aria-pressed='true'] {
+    background: #fff;
+    color: #2a2a2a;
+    box-shadow: 0 1px 2px rgba(42, 42, 42, 0.14);
+  }
+  .field {
+    width: 100%;
+    min-width: 0;
+    padding: calc(5 * var(--k)) calc(9 * var(--k));
+    border: 0;
+    border-radius: calc(6 * var(--k));
+    background: #fff;
+    font: inherit;
+    font-family: var(--slate);
+    font-size: max(11px, calc(13 * var(--k)));
+    color: #2a2a2a;
+    box-shadow: 0 1px 2px rgba(42, 42, 42, 0.14);
+  }
+  .field:focus {
+    outline: 2px solid #0a5dae;
+    outline-offset: 1px;
+  }
+  .panel__note {
+    margin-top: auto;
+    padding-top: calc(10 * var(--k));
+    font-family: var(--slate);
+    font-size: max(11px, calc(13 * var(--k)));
+    line-height: 1.45;
+    color: #696e75;
+  }
+  .panel__note b { color: #2a2a2a; font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spin { animation-duration: 2.4s; }
+  }
+  @media (max-width: 767px) {
+    .se { grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; }
+    .se__canvas { padding: 14px; }
+    .se__stage { min-height: 170px; }
+    .btn { --u: 1.25px; }
+    .se__read :global(li) { grid-template-columns: 54px auto minmax(0, 1fr); }
+    .se__read :global(small) { display: none; }
+    .panel { padding: 14px; }
+    .prop { grid-template-columns: 70px minmax(0, 1fr); min-height: 38px; }
+  }
+</style>

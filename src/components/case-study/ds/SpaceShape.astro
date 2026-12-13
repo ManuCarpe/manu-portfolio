@@ -1,0 +1,265 @@
+---
+// Space, sizing, radius and border-width tokens from the Slate component file, drawn to scale.
+//   <SpaceShape slot="after" />               everything
+//   <SpaceShape slot="after" show="space" />  space scale + control heights
+//   <SpaceShape slot="after" show="shape" />  radius + border widths
+import './slate.css';
+import { space, radius, borderWidth, buttonSizes } from './slate';
+
+interface Props {
+  show?: 'all' | 'space' | 'shape';
+}
+const { show = 'all' } = Astro.props;
+const sizes = Object.entries(buttonSizes) as [string, { h: number; px: number; target?: number }][];
+
+const maxSpace = 120;
+---
+
+<div class:list={['ss', `ss--${show}`]}>
+  {show !== 'shape' && (
+    <section class="panel panel--space" aria-label="Space scale">
+      <header><span class="t">Space</span><span class="n">{space.length} steps · 0 to 120px</span></header>
+      <ol class="space">
+        {space.map(([name, px]) => (
+          <li class="step" style={`--w:${px / maxSpace}`}>
+            <code>{name}</code>
+            <span class="bar"><i></i></span>
+            <span class="px">{px}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  {show === 'space' && (
+    <div class="col">
+      <section class="panel" aria-label="Control heights">
+        <header><span class="t">Control height</span><span class="n">{sizes.length} sizes · 32 to 56px</span></header>
+        <ul class="sizes">
+          {sizes.map(([label, v]) => (
+            <li>
+              <span class="ctl" style={`--h:${v.h}px;--px:${v.px}px`}>{label}</span>
+              <code>{v.h}px · padding {v.px}{v.target ? ` · ${v.target}px target` : ''}</code>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )}
+
+  {show !== 'space' && (
+    <div class="col">
+      <section class="panel" aria-label="Border radius">
+        <header><span class="t">Radius</span><span class="n">radius-button · radius-input-form = 8</span></header>
+        <ol class="radius">
+          {radius.map(([name, px]) => (
+            <li>
+              <span class="shape" style={`border-top-left-radius:${px === 999 ? '100%' : px * 1.25 + 'px'}`}></span>
+              <code>{name.replace('radius-', '')}</code>
+              <span class="px">{px === 999 ? 'full' : px}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="panel" aria-label="Semantic border widths">
+        <header><span class="t">Border width</span><span class="n">1px at rest</span></header>
+        <ul class="widths">
+          {borderWidth.map(([name, px]) => (
+            <li>
+              <span class:list={['field', name.replace('width-on-', 'f-')]} style={`--bw:${px}px`}></span>
+              <code>{name}</code>
+              <span class="px">{px}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  )}
+</div>
+
+<style>
+  .ss {
+    --k: calc(100cqw / 1000);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: calc(12 * var(--k));
+    font-family: var(--slate);
+    letter-spacing: -0.01em;
+    color: #2a2a2a;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--k));
+  }
+  .panel {
+    padding: calc(26 * var(--k)) calc(28 * var(--k));
+    border-radius: max(12px, calc(24 * var(--k)));
+    background: #f6f8fa;
+  }
+  .col .panel {
+    flex: 1;
+  }
+  .ss--shape {
+    grid-template-columns: 1fr;
+  }
+  .ss--shape .col {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+  }
+
+  /* control heights, at real size */
+  .sizes {
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--k));
+  }
+  .sizes li {
+    display: flex;
+    align-items: center;
+    gap: calc(16 * var(--k));
+  }
+  .ctl {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    height: var(--h);
+    padding: 0 var(--px);
+    min-width: 96px;
+    border-radius: 8px;
+    background: #2a2a2a;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .sizes code {
+    color: #6b6f74;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: calc(18 * var(--k));
+  }
+  .t {
+    font-size: max(15px, calc(22 * var(--k)));
+    font-weight: 600;
+  }
+  .n {
+    font-family: var(--mono);
+    font-size: max(9px, calc(11.5 * var(--k)));
+    color: #979b9f;
+    text-align: right;
+  }
+  code,
+  .px {
+    font-family: var(--mono);
+    font-size: max(10px, calc(12.5 * var(--k)));
+    letter-spacing: -0.02em;
+  }
+  .px {
+    color: #979b9f;
+    text-align: right;
+  }
+
+  /* space ruler */
+  .space {
+    display: flex;
+    flex-direction: column;
+    gap: calc(3 * var(--k));
+  }
+  .step {
+    display: grid;
+    grid-template-columns: calc(108 * var(--k)) 1fr calc(34 * var(--k));
+    align-items: center;
+    gap: calc(10 * var(--k));
+    padding: calc(4 * var(--k)) calc(6 * var(--k));
+    border-radius: 6px;
+    cursor: default;
+    transition: background 0.2s ease;
+  }
+  .step:hover {
+    background: #fff;
+  }
+  .bar {
+    height: calc(14 * var(--k));
+    min-height: 9px;
+  }
+  .bar i {
+    display: block;
+    height: 100%;
+    width: calc(var(--w) * 100%);
+    min-width: 1px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(90deg, rgba(4, 110, 222, 0.85) 0 1px, rgba(4, 110, 222, 0.22) 1px 4px);
+    box-shadow: inset 0 0 0 1px rgba(4, 110, 222, 0.6);
+    transition: background 0.2s ease;
+  }
+  .step:hover .bar i {
+    background: #046ede;
+  }
+
+  /* radius */
+  .radius {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: calc(8 * var(--k));
+  }
+  .radius li {
+    display: flex;
+    flex-direction: column;
+    gap: calc(6 * var(--k));
+  }
+  .shape {
+    aspect-ratio: 1;
+    border-top: 1.5px solid #2a2a2a;
+    border-left: 1.5px solid #2a2a2a;
+    background: linear-gradient(135deg, #fff, #eef0f4);
+  }
+  .radius code {
+    font-size: max(9px, calc(11 * var(--k)));
+  }
+  .radius .px {
+    text-align: left;
+    font-size: max(9px, calc(11 * var(--k)));
+  }
+
+  /* border widths */
+  .widths {
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--k));
+  }
+  .widths li {
+    display: grid;
+    grid-template-columns: calc(110 * var(--k)) 1fr auto;
+    align-items: center;
+    gap: calc(14 * var(--k));
+  }
+  .field {
+    height: calc(32 * var(--k));
+    min-height: 22px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: inset 0 0 0 var(--bw) #2a2a2a;
+  }
+  .f-error {
+    box-shadow: inset 0 0 0 var(--bw) #c23232;
+  }
+  .f-focus {
+    box-shadow: inset 0 0 0 1px #c9ccd0, 0 0 0 2px #fff, 0 0 0 4px #0a5dae;
+    margin: 0 4px;
+  }
+
+  @media (max-width: 767px) {
+    .ss, .ss--shape .col { grid-template-columns: 1fr; }
+    .panel { padding: 16px; }
+    .step { grid-template-columns: 82px 1fr 28px; }
+    .radius { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .widths li { grid-template-columns: 70px 1fr; }
+    .widths .px { display: none; }
+  }
+</style>

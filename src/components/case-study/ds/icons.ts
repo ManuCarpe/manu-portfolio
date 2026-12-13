@@ -1,0 +1,42 @@
+// Line icons for the design system case study (24 × 24, 1.5 stroke, round caps).
+// Drawn for this page; swap the paths for your real icon set if you want an exact match.
+export const icons: Record<string, string> = {
+  bookmark: '<path d="M6 3.5h12v17l-6-4-6 4z"/>',
+  cloud: '<path d="M12 12.5v8m-3.5-3.5L12 20.5l3.5-3.5"/><path d="M19.5 16.2A4.6 4.6 0 0 0 17.4 7.5h-1A7 7 0 1 0 4.5 14.9"/>',
+  pencil: '<path d="M16.5 3.5l4 4L8 20H4v-4z"/><path d="M14 6l4 4"/>',
+  edit: '<path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/><path d="M18 2.8l3.2 3.2L12 15.2H8.8V12z"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.3-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  filter: '<path d="M3.5 4.5h17l-6.5 8v6l-4 2v-8z"/>',
+  sort: '<path d="M3.5 6.5h17M7 12h10M10 17.5h4"/>',
+  heart: '<path d="M12 20s-7.4-4.6-9.3-9.2A4.9 4.9 0 0 1 12 6.6a4.9 4.9 0 0 1 9.3 4.2C19.4 15.4 12 20 12 20z"/>',
+  help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.7-2.8 2.7M12 17h.01"/>',
+  home: '<path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M9.5 20v-5h5v5"/>',
+  info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 16.5V11.5M12 7.7h.01"/>',
+  link: '<path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4l-1.6 1.6"/><path d="M14 10.5a4.5 4.5 0 0 0-6.8-.5l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/>',
+  external: '<path d="M14 3.5h6.5V10M10.5 13.5l10-10"/><path d="M18.5 14v5.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1H10"/>',
+  login: '<path d="M14.5 3.5h4a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-4"/><path d="M9.5 16.5L14 12 9.5 7.5M14 12H3.5"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.4-3.4a5.6 5.6 0 0 1-7.4 7.4L7 20a2.1 2.1 0 0 1-3-3l6.7-6.7a5.6 5.6 0 0 1 7.4-7.4z"/>',
+  trash: '<path d="M3.5 6.5h17M8.5 6.5v-2a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v2M18.5 6.5l-.9 13a1.6 1.6 0 0 1-1.6 1.5H8a1.6 1.6 0 0 1-1.6-1.5l-.9-13M10 11v5.5M14 11v5.5"/>',
+  upload: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M3.5 15v3.5a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2V15"/>',
+  close: '<path d="M18 6L6 18M6 6l12 12"/>',
+  message: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5L3.5 20.5l1.1-4.4A8.5 8.5 0 1 1 20.5 12z"/>',
+  inbox: '<path d="M21.5 12.5h-5.5l-2 3h-4l-2-3H2.5"/><path d="M5.8 5h12.4l3.3 7.5v6a1.5 1.5 0 0 1-1.5 1.5H4a1.5 1.5 0 0 1-1.5-1.5v-6z"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.5-4.5"/>',
+  refresh: '<path d="M20.5 12a8.5 8.5 0 0 1-14.8 5.7L3.5 15.5M3.5 20.5v-5h5"/><path d="M3.5 12a8.5 8.5 0 0 1 14.8-5.7l2.2 2.2M20.5 3.5v5h-5"/>',
+  pin: '<path d="M12 16.5v5M9 3.5h6l-.8 6 3.8 3.5v2H6v-2l3.8-3.5z"/>',
+  cart: '<path d="M3 3.5h2.2l2.3 11.3a1.8 1.8 0 0 0 1.8 1.4h8.4a1.8 1.8 0 0 0 1.8-1.4L21 7.5H6.1"/><circle cx="9.5" cy="20" r="1"/><circle cx="17.5" cy="20" r="1"/>',
+  layers: '<path d="M12 3L2.5 8 12 13l9.5-5z"/><path d="M2.5 12.5L12 17.5l9.5-5M2.5 16.5L12 21.5l9.5-5"/>',
+  chart: '<path d="M3.5 20.5h17M6.5 16.5v-4h3v4M11 16.5v-8h3v8M15.5 16.5v-12h3v12"/>',
+  bell: '<path d="M6 9a6 6 0 0 1 12 0c0 6.5 2.5 8.5 2.5 8.5h-17S6 15.5 6 9z"/><path d="M10.3 20.5a1.9 1.9 0 0 0 3.4 0"/>',
+  sliders: '<path d="M4 20.5v-7M4 9.5v-6M12 20.5v-9M12 7.5v-4M20 20.5v-5M20 11.5v-8M1.5 13.5h5M9.5 7.5h5M17.5 15.5h5"/>',
+  calendar: '<rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M16 2.5v4M8 2.5v4M3.5 10h17"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+  star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z"/>',
+  grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+  globe: '<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.6 4 6 4 9.5s-1.4 6.9-4 9.5c-2.6-2.6-4-6-4-9.5s1.4-6.9 4-9.5z"/>',
+  bolt: '<path d="M13 2.5L4.5 13.5H12l-1 8 8.5-11H12z"/>',
+};
+
+export const svg = (name: string) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] ?? ''}</svg>`;

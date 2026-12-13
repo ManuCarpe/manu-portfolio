@@ -1,0 +1,53 @@
+---
+// Media side by side, with the same gap as <Gallery>.
+//   <Showcase cols="1.4fr 1fr"> <Media … /> <Media … /> </Showcase>
+// Stacks on phones.
+interface Props {
+  /** grid-template-columns; default two equal columns */
+  cols?: string;
+  /** shape of the whole row (width / height) — every item fills the row's height */
+  ratio?: number;
+}
+const { cols = '1fr 1fr', ratio = 2.4 } = Astro.props;
+---
+
+<div class="showcase" style={`--cols:${cols};aspect-ratio:${ratio}`}><slot /></div>
+
+<style>
+  .showcase {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: calc(25.6 * var(--cu, 1px));
+    align-items: start;
+  }
+  .showcase > :global(*) {
+    min-width: 0;
+    height: 100%;
+  }
+  /* media fill the row instead of keeping their own shape */
+  .showcase :global(.media) {
+    display: flex;
+    flex-direction: column;
+  }
+  .showcase :global(.media__frame) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .showcase :global(.media__box) {
+    flex: 1;
+    aspect-ratio: auto !important;
+  }
+  @media (max-width: 767px) {
+    .showcase {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+      aspect-ratio: auto !important;
+    }
+    .showcase :global(.media__box) {
+      flex: none;
+      aspect-ratio: 4 / 3 !important;
+    }
+  }
+</style>

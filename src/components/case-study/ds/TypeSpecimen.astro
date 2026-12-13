@@ -1,0 +1,258 @@
+---
+// Typography: a dark specimen (font name, the three weights as giant cropped letters)
+// and the type scale underneath, set live in the font.
+//   <TypeSpecimen name="Inter" family="var(--slate)" />   defaults are Slate's real text styles
+// `family` is any CSS font-family the site has loaded. Scale sizes are px at 1440.
+import './slate.css';
+
+interface Weight {
+  label: string;
+  w: number;
+}
+interface Size {
+  token: string;
+  size: number;
+  line: number;
+  weight: number;
+  sample: string;
+  upper?: boolean;
+}
+interface Props {
+  name?: string;
+  family?: string;
+  label?: string;
+  note?: string;
+  weights?: Weight[];
+  scale?: Size[];
+  /** scale samples are drawn this many times their real size (the spec shows the real size) */
+  zoom?: number;
+}
+const {
+  name = 'Inter',
+  family = 'var(--slate)',
+  label = 'UST design system',
+  note = 'Inter sets every line of UI text in the system — headings, body and the small print on a booking card — with Gibson kept for buttons. Four text styles cover the product, so a screen never has to invent a size.',
+  weights = [
+    { label: 'Regular', w: 400 },
+    { label: 'Medium', w: 500 },
+    { label: 'SemiBold', w: 600 },
+  ],
+  zoom = 2,
+  scale = [
+    { token: 'heading-md', size: 14, line: 20, weight: 600, sample: 'Seaside Residency, Calangute' },
+    { token: 'body-lg / default', size: 14, line: 20, weight: 500, sample: 'Free cancellation until 12 March, 6 pm' },
+    { token: 'body-sm / default', size: 12, line: 16, weight: 500, sample: 'Taxes and fees included · per night' },
+  ],
+} = Astro.props;
+const year = 2024;
+---
+
+<div class="type" style={`--family:${family};--zoom:${zoom}`}>
+  <div class="spec">
+    <div class="spec__left">
+      <div class="spec__top">
+        <span class="spec__name">{name}</span>
+        <span class="spec__word">Typography</span>
+      </div>
+      <div class="spec__meta">
+        <span>{label}</span>
+        <span>©{year}</span>
+      </div>
+      <p class="spec__note">{note}</p>
+    </div>
+    <div class="spec__weights" aria-hidden="true">
+      {weights.map((x) => (
+        <div class="col">
+          <span class="col__label">{x.label}</span>
+          <span class="col__glyph" style={`font-weight:${x.w}`}>a</span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <ol class="scale">
+    {scale.map((s) => (
+      <li class="scale__row">
+        <code class="scale__token">{s.token}</code>
+        <span
+          class="scale__sample"
+          style={`--s:${s.size};--l:${s.line};font-weight:${s.weight};${s.upper ? 'text-transform:uppercase;letter-spacing:0.04em;' : ''}`}
+        >
+          {s.sample}
+        </span>
+        <span class="scale__spec">{s.size} / {s.line} · {s.weight === 600 ? 'SemiBold' : s.weight === 500 ? 'Medium' : 'Regular'}</span>
+      </li>
+    ))}
+    <li class="scale__foot">Shown at {zoom}× · sizes in px</li>
+  </ol>
+</div>
+
+<style>
+  .type {
+    --k: calc(100cqw / 1000);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--k));
+  }
+
+  /* ----- dark specimen ----- */
+  .spec {
+    display: grid;
+    grid-template-columns: 44fr 56fr;
+    aspect-ratio: 1000 / 600;
+    border-radius: max(12px, calc(24 * var(--k)));
+    overflow: hidden;
+    background: #191919;
+    color: #fff;
+    font-family: var(--family);
+  }
+  .spec__left {
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    border-right: 1px solid rgba(255, 255, 255, 0.35);
+  }
+  .spec__top {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 0 calc(22 * var(--k)) calc(34 * var(--k));
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+  }
+  .spec__name {
+    font-size: calc(120 * var(--k));
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-align: right;
+  }
+  .spec__word {
+    margin-right: calc(-4 * var(--k));
+    font-size: calc(78 * var(--k));
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+  }
+  .spec__meta {
+    display: flex;
+    justify-content: space-between;
+    padding: calc(16 * var(--k)) calc(22 * var(--k));
+    font-size: max(10px, calc(13 * var(--k)));
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    opacity: 0.8;
+  }
+  .spec__note {
+    padding: calc(26 * var(--k)) calc(22 * var(--k)) calc(34 * var(--k)) calc(64 * var(--k));
+    font-family: var(--family);
+    font-size: max(11px, calc(15.5 * var(--k)));
+    line-height: 1.55;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.82);
+  }
+  .spec__weights {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    min-width: 0;
+  }
+  .col {
+    position: relative;
+    overflow: hidden;
+    border-right: 1px solid rgba(255, 255, 255, 0.35);
+  }
+  .col:last-child {
+    border-right: 0;
+  }
+  .col__label {
+    position: absolute;
+    top: calc(22 * var(--k));
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: max(11px, calc(17 * var(--k)));
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  .col__glyph {
+    position: absolute;
+    left: calc(12 * var(--k));
+    bottom: calc(-70 * var(--k));
+    font-size: calc(400 * var(--k));
+    line-height: 1;
+    letter-spacing: -0.05em;
+    transition: translate 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .col:last-child .col__glyph {
+    left: calc(8 * var(--k));
+  }
+  .spec:hover .col__glyph {
+    translate: 0 calc(-24 * var(--k));
+  }
+  .spec:hover .col:nth-child(2) .col__glyph { transition-delay: 0.06s; }
+  .spec:hover .col:nth-child(3) .col__glyph { transition-delay: 0.12s; }
+
+  /* ----- scale ----- */
+  .scale {
+    display: flex;
+    flex-direction: column;
+    padding: calc(10 * var(--k)) calc(30 * var(--k));
+    border-radius: max(12px, calc(24 * var(--k)));
+    background: #f6f8fa;
+  }
+  .scale__row {
+    display: grid;
+    grid-template-columns: calc(150 * var(--k)) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(24 * var(--k));
+    padding: calc(20 * var(--k)) 0;
+    border-bottom: 1px solid #dde1e5;
+  }
+  .scale__row:last-child {
+    border-bottom: 0;
+  }
+  .scale__token,
+  .scale__spec {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: max(10px, calc(13.5 * var(--k)));
+    letter-spacing: -0.02em;
+    color: var(--muted);
+  }
+  .scale__token {
+    color: #046ede;
+  }
+  .scale__foot {
+    padding: calc(12 * var(--k)) 0 calc(6 * var(--k));
+    font-family: var(--mono);
+    font-size: max(10px, calc(12 * var(--k)));
+    color: #979b9f;
+  }
+  .scale__sample {
+    min-width: 0;
+    font-family: var(--family);
+    font-size: max(12px, calc(var(--s) * var(--zoom) * 1.09 * var(--k)));
+    line-height: calc(var(--l) / var(--s));
+    letter-spacing: -0.02em;
+    color: #2a2a2a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media (max-width: 767px) {
+    .spec {
+      grid-template-columns: minmax(0, 1fr);
+      aspect-ratio: auto;
+    }
+    .spec__left { border-right: 0; }
+    .spec__top { padding: 60px 16px 18px; }
+    .spec__name { font-size: 24px; }
+    .spec__word { font-size: 40px; }
+    .spec__note { padding: 16px; }
+    .spec__weights { height: 200px; border-top: 1px solid rgba(255, 255, 255, 0.35); }
+    .col__glyph { font-size: 170px; bottom: -34px; }
+    .scale { padding: 4px 14px; }
+    .scale__row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+    .scale__sample { grid-column: 1 / -1; grid-row: 2; white-space: normal; }
+  }
+</style>

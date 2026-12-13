@@ -1,0 +1,249 @@
+---
+// Three tiers of tokens, each row showing one value travelling primitive → semantic → component.
+//   <TokenTiers slot="after" />                 default rows
+//   <TokenTiers rows={[{ primitive: 'Black-700', value: '#2A2A2A', semantic: 'surface-brand-primary', component: 'Primary button' }]} />
+// Defaults are real Slate tokens (slate.ts).
+// `value` that starts with # shows as a colour swatch; anything else as a small value tag.
+import { ramps } from './slate';
+
+interface Row {
+  primitive: string;
+  value: string;
+  semantic: string;
+  component: string;
+}
+interface Props {
+  rows?: Row[];
+  rule?: string;
+}
+const {
+  rows = [
+    { primitive: 'Black-700', value: ramps.Black[700], semantic: 'surface-brand-primary', component: 'Primary button' },
+    { primitive: 'Neutral-50', value: ramps.Neutral[50], semantic: 'text-on-surface-brand-primary', component: 'Primary button label' },
+    { primitive: 'Green-50', value: ramps.Green[50], semantic: 'badge-bg-fill-green', component: '“Free cancellation” badge' },
+    { primitive: 'Neutral-600', value: ramps.Neutral[600], semantic: 'input-form-border', component: 'Search field' },
+    { primitive: 'Red-800', value: ramps.Red[800], semantic: 'text-critical', component: 'Form error' },
+    { primitive: 'Blue-700', value: ramps.Blue[700], semantic: 'surface-info-primary', component: 'Info banner' },
+  ],
+  rule = 'Screens use system tokens only — never a primitive, never a hex.',
+} = Astro.props;
+const isColor = (v: string) => v.startsWith('#');
+---
+
+<div class="tiers">
+  <div class="tiers__head" aria-hidden="true">
+    <div><span class="num">01</span><b>Primitive</b><em>The raw values</em></div>
+    <span></span>
+    <div><span class="num">02</span><b>System token</b><em>What the colour is for</em></div>
+    <span></span>
+    <div><span class="num">03</span><b>Component</b><em>Where it shows up</em></div>
+  </div>
+
+  <ol class="tiers__rows">
+    {rows.map((r) => (
+      <li class="row">
+        <span class="cell">
+          {isColor(r.value) ? <i class="sw" style={`background:${r.value}`} /> : <i class="val">{r.value}</i>}
+          <code>{r.primitive}</code>
+          {isColor(r.value) && <small>{r.value}</small>}
+        </span>
+        <span class="arrow" aria-label="aliased by" />
+        <span class="cell cell--mid"><code>{r.semantic}</code></span>
+        <span class="arrow" aria-label="used by" />
+        <span class="cell cell--use">{r.component}</span>
+      </li>
+    ))}
+  </ol>
+
+  <p class="tiers__rule">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4v5c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V7z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>
+    {rule}
+  </p>
+</div>
+
+<style>
+  .tiers {
+    --k: calc(100cqw / 1000);
+    container-type: inline-size;
+    padding: calc(44 * var(--k)) calc(44 * var(--k)) calc(40 * var(--k));
+    border-radius: max(12px, calc(24 * var(--k)));
+    background: #f4f5f6;
+    font-family: var(--ui);
+    letter-spacing: -0.01em;
+  }
+  .tiers__head,
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) calc(48 * var(--k)) minmax(0, 1.25fr) calc(48 * var(--k)) minmax(0, 0.95fr);
+    align-items: center;
+  }
+  .tiers__head {
+    margin-bottom: calc(26 * var(--k));
+  }
+  .tiers__head div {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: calc(10 * var(--k));
+    align-items: baseline;
+  }
+  .num {
+    grid-row: span 2;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: max(11px, calc(13 * var(--k)));
+    color: #046ede;
+  }
+  .tiers__head b {
+    font-family: var(--display);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: max(18px, calc(30 * var(--k)));
+    line-height: 1;
+    letter-spacing: 0;
+  }
+  .tiers__head em {
+    font-style: normal;
+    font-size: max(11px, calc(14 * var(--k)));
+    color: var(--muted);
+    margin-top: calc(4 * var(--k));
+  }
+
+  .tiers__rows {
+    display: flex;
+    flex-direction: column;
+    gap: calc(10 * var(--k));
+  }
+  .cell {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--k));
+    min-width: 0;
+    height: max(40px, calc(62 * var(--k)));
+    padding: 0 calc(18 * var(--k));
+    border-radius: calc(14 * var(--k));
+    background: #fff;
+    box-shadow: 0 0 0 1px rgba(14, 17, 22, 0.06);
+    transition: box-shadow 0.3s ease, transform 0.3s ease;
+  }
+  .cell--use {
+    font-size: max(12px, calc(15.5 * var(--k)));
+    font-weight: 500;
+    color: #2a2a2a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cell--mid {
+    background: #2a2a2a;
+  }
+  .cell--mid code {
+    color: #b9e3ff;
+  }
+  code {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: max(11px, calc(15.5 * var(--k)));
+    letter-spacing: -0.02em;
+    color: #0e1116;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  small {
+    margin-left: auto;
+    font-size: max(10px, calc(13 * var(--k)));
+    color: var(--muted);
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  }
+  .sw {
+    flex: none;
+    width: calc(26 * var(--k));
+    height: calc(26 * var(--k));
+    min-width: 16px;
+    min-height: 16px;
+    border-radius: calc(7 * var(--k));
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+  .val {
+    flex: none;
+    font-style: normal;
+    font-size: max(10px, calc(12.5 * var(--k)));
+    font-weight: 600;
+    padding: calc(4 * var(--k)) calc(8 * var(--k));
+    border-radius: calc(6 * var(--k));
+    background: #e3f4ff;
+    color: #0f4c81;
+  }
+
+  /* the connecting line with a chevron */
+  .arrow {
+    position: relative;
+    height: 100%;
+  }
+  .arrow::before {
+    content: '';
+    position: absolute;
+    left: calc(8 * var(--k));
+    right: calc(10 * var(--k));
+    top: 50%;
+    height: 1.5px;
+    background: #c5cad1;
+    transition: background 0.3s ease;
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    right: calc(10 * var(--k));
+    top: 50%;
+    width: calc(9 * var(--k));
+    height: calc(9 * var(--k));
+    min-width: 6px;
+    min-height: 6px;
+    border-top: 1.5px solid #c5cad1;
+    border-right: 1.5px solid #c5cad1;
+    transform: translateY(-50%) rotate(45deg);
+    transition: border-color 0.3s ease;
+  }
+  .row:hover .cell {
+    box-shadow: 0 0 0 1.5px #046ede;
+  }
+  .row:hover .arrow::before {
+    background: #046ede;
+  }
+  .row:hover .arrow::after {
+    border-color: #046ede;
+  }
+
+  .tiers__rule {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(10 * var(--k));
+    margin-top: calc(30 * var(--k));
+    padding: calc(12 * var(--k)) calc(20 * var(--k)) calc(12 * var(--k)) calc(14 * var(--k));
+    border-radius: 999px;
+    background: #2a2a2a;
+    color: #fff;
+    font-size: max(13px, calc(17 * var(--k)));
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .tiers__rule svg {
+    width: max(16px, calc(22 * var(--k)));
+    height: max(16px, calc(22 * var(--k)));
+    flex: none;
+  }
+
+  /* Phones: each row becomes a little vertical chain */
+  @media (max-width: 767px) {
+    .tiers { padding: 18px 14px; }
+    .tiers__head { display: none; }
+    .tiers__rows { gap: 14px; }
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .arrow { height: 14px; }
+    .arrow::before { left: 22px; right: auto; top: 0; bottom: 0; width: 1.5px; height: auto; }
+    .arrow::after { display: none; }
+    .tiers__rule { border-radius: 14px; align-items: flex-start; }
+  }
+</style>

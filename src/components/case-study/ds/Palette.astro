@@ -1,0 +1,215 @@
+---
+// Colour foundations: tall numbered bands (hover one to open it up) and the primitive ramps below.
+// Defaults are Slate's real primitives (slate.ts).
+//   <Palette colors={[{ name: 'Black 700', hex: '#2A2A2A', role: 'Brand · primary actions', flex: 2 }, …]} ramps={[…]} />
+import { ramps as slate } from './slate';
+
+interface Color {
+  name: string;
+  hex: string;
+  role?: string;
+  flex?: number;
+}
+interface Step {
+  step: string;
+  hex: string;
+  note?: string;
+}
+interface Ramp {
+  name: string;
+  steps: Step[];
+}
+interface Props {
+  colors?: Color[];
+  ramps?: Ramp[];
+}
+const toSteps = (r: Record<string, string>, notes: Record<string, string> = {}) =>
+  Object.entries(r).map(([step, hex]) => ({ step, hex, note: notes[step] }));
+const {
+  colors = [
+    { name: 'Black 700', hex: slate.Black[700], role: 'Brand surface · primary text', flex: 2 },
+    { name: 'Black 400', hex: slate.Black[400], role: 'Secondary text · icons', flex: 1.1 },
+    { name: 'Neutral 200', hex: slate.Neutral[200], role: 'Secondary background', flex: 1.1 },
+    { name: 'Neutral 50', hex: slate.Neutral[50], role: 'Primary background', flex: 1.1 },
+    { name: 'Blue 700', hex: slate.Blue[700], role: 'Info', flex: 0.95 },
+    { name: 'Green 700', hex: slate.Green[700], role: 'Success', flex: 0.95 },
+    { name: 'Red 800', hex: slate.Red[800], role: 'Critical', flex: 0.95 },
+    { name: 'Yellow 700', hex: slate.Yellow[700], role: 'Warning', flex: 0.95 },
+  ],
+  ramps = [
+    { name: 'Black', steps: toSteps(slate.Black, { 700: 'brand-primary' }) },
+    { name: 'Neutral', steps: toSteps(slate.Neutral, { 50: 'bg-primary' }) },
+  ],
+} = Astro.props;
+
+// light text on dark colours
+const dark = (hex: string) => {
+  const n = parseInt(hex.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.4;
+};
+---
+
+<div class="palette">
+  <ul class="bands">
+    {colors.map((c, i) => (
+      <li class:list={['band', { light: dark(c.hex) }]} style={`--f:${c.flex ?? 1};background:${c.hex}`}>
+        <span class="band__num">{String(i + 1).padStart(2, '0')}</span>
+        <span class="band__name">{c.name.split(' ').map((w) => <span>{w}</span>)}</span>
+        <span class="band__hex">{c.hex.toUpperCase()}</span>
+        {c.role && <span class="band__role">{c.role}</span>}
+      </li>
+    ))}
+  </ul>
+
+  {ramps.map((r) => (
+    <ol class="ramp" aria-label={`${r.name} ramp`} style={`--n:${r.steps.length}`}>
+      {r.steps.map((s) => (
+        <li class:list={['step', { light: dark(s.hex), marked: s.note }]} style={`background:${s.hex}`}>
+          <span class="step__n">{r.name}-{s.step}</span>
+          {s.note && <span class="step__note">{s.note}</span>}
+        </li>
+      ))}
+    </ol>
+  ))}
+</div>
+
+<style>
+  .palette {
+    --k: calc(100cqw / 1000);
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--k));
+  }
+  .bands {
+    display: flex;
+    height: calc(440 * var(--k));
+    min-height: 260px;
+    border-radius: max(12px, calc(24 * var(--k)));
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  .ramp {
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  .band {
+    position: relative;
+    flex: var(--f) 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(22 * var(--k)) calc(16 * var(--k));
+    color: #0e1116;
+    font-family: var(--ui);
+    letter-spacing: -0.01em;
+    transition: flex-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .band.light {
+    color: #fff;
+  }
+  .bands:hover .band:hover {
+    flex-grow: calc(var(--f) + 1.4);
+  }
+  .band__num {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: max(11px, calc(16 * var(--k)));
+    opacity: 0.8;
+  }
+  .band__name {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    font-size: max(12px, calc(21 * var(--k)));
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  .band__hex {
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    font-size: max(9px, calc(13 * var(--k)));
+    opacity: 0.85;
+    margin-top: calc(6 * var(--k));
+  }
+  .band__role {
+    position: absolute;
+    top: calc(24 * var(--k));
+    right: calc(22 * var(--k));
+    max-width: 60%;
+    text-align: right;
+    font-size: max(10px, calc(13 * var(--k)));
+    line-height: 1.3;
+    opacity: 0;
+    translate: 0 6px;
+    transition: opacity 0.4s ease, translate 0.4s ease;
+  }
+  .band:hover .band__role {
+    opacity: 0.8;
+    translate: 0 0;
+  }
+
+  .ramp {
+    display: grid;
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    height: calc(96 * var(--k));
+    min-height: 64px;
+    border-radius: max(10px, calc(18 * var(--k)));
+    overflow: hidden;
+  }
+  .step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: calc(2 * var(--k));
+    padding: calc(12 * var(--k));
+    color: #0e1116;
+    font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: -0.02em;
+  }
+  .step.light {
+    color: #fff;
+  }
+  .step__n {
+    font-size: max(9px, calc(12 * var(--k)));
+    opacity: 0.85;
+  }
+  .step__note {
+    font-size: max(8px, calc(10.5 * var(--k)));
+    opacity: 0.7;
+  }
+  .step.marked::before {
+    content: '';
+    position: absolute;
+    top: calc(12 * var(--k));
+    left: calc(12 * var(--k));
+    width: calc(8 * var(--k));
+    height: calc(8 * var(--k));
+    min-width: 6px;
+    min-height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  @media (max-width: 767px) {
+    .bands {
+      flex-direction: column;
+      height: auto;
+    }
+    .band {
+      min-height: 64px;
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+    }
+    .band__name { margin-top: 0; }
+    .band__hex { margin: 0 0 0 auto; }
+    .band__role { display: none; }
+    .ramp { grid-template-columns: repeat(5, minmax(0, 1fr)); height: auto; }
+    .step { min-height: 56px; }
+  }
+</style>
